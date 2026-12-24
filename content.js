@@ -118,18 +118,20 @@ const SOCIALS = [
 /* Downloads of the public website. The files lie in downloads/. After changing a file, update size and sha. */
 const DOWNLOADS = [
   {
-    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 21', date: '24.12.2026',
-    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3155456, sha: '7665936e40ff7fb4264c85063218182a66706103671e2c71eca71dd229a7a852',
-    needs: [['System', 'Windows 10 oder 11, 64 Bit'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
+    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 22', date: '25.12.2026',
+    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3277312, sha: 'b5b82dc0a6d24df71b82471c87ac66435645f7081d3454f9fc178f6281f78b9c',
+    needs: [['Zugangscode', 'bekommst du nur von mir'], ['System', 'Windows 10 oder 11, 64 Bit'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
     warn: ['Jarvis kann Sicherheitslücken haben', [
       'Jarvis ist ein Hobbyprojekt. Ich habe ihn geprüft und gefundene Lücken geschlossen, trotzdem können noch welche drin sein.',
       'Er darf Programme starten, Dateien lesen und Befehle ausführen. Vor heiklen Schritten fragt er. Lies die Frage, bevor du Ja sagst.',
       'Das Mikrofon wartet auf „Hey Jarvis“. Je nach Einstellung gehen Sprache und Texte an Google, Microsoft und andere Dienste.',
+      'Er läuft nur mit einem Zugangscode von mir. Ich kann ihn begrenzen und jederzeit ausschalten, dann startet Jarvis bei dir nicht mehr.',
       'Er aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier.']],
     steps: [
       'Vergleiche die Prüfsumme, wenn du die Datei nicht direkt von dieser Seite hast.',
       'Starte Jarvis-Installer.exe. Windows warnt dabei, weil die Datei keine Signatur hat.',
       'Wenn du mir vertraust: „Weitere Informationen“, dann „Trotzdem ausführen“. Sonst brich hier ab.',
+      'Gib beim ersten Start deinen Zugangscode ein. Er gilt für einen PC.',
       'Folge der Einrichtung. Für Live-Gespräche brauchst du einen eigenen Schlüssel von Google.']
   },
   {
@@ -162,7 +164,9 @@ const NOTES = {
       'Soweit das Gesetz es erlaubt, hafte ich nicht für Schäden, die durch die Dateien entstehen. Für Vorsatz und grobe Fahrlässigkeit gilt das nicht.',
       'Lade die Dateien nur von dieser Seite. Neben jedem Download steht eine Prüfsumme (SHA-256), mit der du erkennst, ob jemand die Datei verändert hat.']],
     ['Jarvis und deine Daten', [
-      'Jarvis läuft auf deinem PC. Ich bekomme davon nichts: keine Gespräche, keine Dateien, keine Nutzungsdaten.',
+      'Jarvis läuft auf deinem PC. Deine Gespräche, deine Dateien und deinen Google-Schlüssel bekomme ich nie.',
+      'Seit Version 22 prüft Jarvis deinen Zugangscode etwa jede Minute im Internet. Dabei gehen der Code, eine unkenntliche Nummer deines PCs, die Version und die Zahl deiner Token an meinen Server. Ich sehe den Namen, den ich dem Code gegeben habe, wann du zuletzt online warst und wie viele Token du am Tag benutzt.',
+      'Der Server läuft bei Cloudflare. Cloudflare sieht dabei deine IP-Adresse, ich speichere sie nicht. Lösche ich deinen Code, werden auch die Daten dazu gelöscht.',
       'Einige Funktionen brauchen fremde Dienste. Mit einem Google-Schlüssel verarbeitet Google Gemini deine Gespräche, die Stimme zum Vorlesen kann von Microsoft kommen, die Websuche läuft über Exa, Karten und Wetter kommen von OpenStreetMap und Open-Meteo.',
       '„Clip das“ speichert die letzten 60 Sekunden von Bild und Ton. Nimm andere Menschen nur auf, wenn sie einverstanden sind.',
       'Gib Jarvis keine Passwörter und prüfe jede Rückfrage, bevor du zustimmst.']],

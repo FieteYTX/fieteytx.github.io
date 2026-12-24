@@ -714,7 +714,8 @@ const KNOW = [
     const a = +m[1].replace(',', '.'), b = +m[3].replace(',', '.'), o = m[2], r = /plus|\+/.test(o) ? a + b : /minus|-/.test(o) ? a - b : /mal|x|\*/.test(o) ? a * b : a / b;
     return {text: Number.isFinite(r) ? `Das ist ${number(r)}.` : 'Durch null teilen kann nicht mal ich.'}; }],
   [/(lad|download|installier|hol|gib).*(mod|minecraft|turtle)|(mod|minecraft|turtle).*(lad|download|installier)/, () => ({text: 'Hier geht es zum Download von Turtle Tweaks.', shape: 'minecraft-mod', link: open('Zum Download', '#minecraft-mod/download')})],
-  [/lad|download|installier/, () => ({text: 'Mich gibt es für Windows. Lies vor dem Start bitte die Hinweise.', link: open('Zum Download', '#jarvis/download')})],
+  [/code|zugang|freischalt/, () => ({text: 'Der große Jarvis läuft nur mit einem Zugangscode. Den gibt es nur direkt von Fiete.', link: open('Zum Download', '#jarvis/download')})],
+  [/lad|download|installier/, () => ({text: 'Mich gibt es für Windows. Du brauchst einen Zugangscode von Fiete. Lies vor dem Start bitte die Hinweise.', link: open('Zum Download', '#jarvis/download')})],
   [/sicher|virus|viren|gefähr|lücke|hack(?!er)|daten|cookie|datenschutz/, () => ({text: 'Fiete hat die Downloads auf Sicherheitslücken geprüft und die gefundenen geschlossen. Es können trotzdem noch welche drin sein.', link: open('Hinweise lesen', '#hinweise')})],
   [/krawumm|böller|boeller|knall/, () => ({text: 'KRAWUMM! ist der Böller Simulator auf Roblox. Ich habe schon mal einen hingestellt.', shape: 'boeller', link: open(...KRAWUMM)})],
   [/frit|papa|pommes|garten/, () => ({text: 'In Papa Frita baust du Pommes an. Du startest mit 3 Dollar.', shape: 'fritten', link: open(...FRITA)})],
