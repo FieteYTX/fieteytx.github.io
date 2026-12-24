@@ -149,7 +149,7 @@ const DOWNLOADS = [
 ];
 
 /* The public build sets this to true as soon as fonts and three.js lie on the own server. */
-const OWN_FILES = false;
+const OWN_FILES = true;
 
 /* Page #hinweise */
 const NOTES = {
@@ -176,6 +176,7 @@ const NOTES = {
       'Turtle Tweaks ist kein offizielles Minecraft-Produkt und nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Die Mod steht unter der MIT-Lizenz.',
       'Jarvis hat nichts mit Marvel, Disney, Google oder Microsoft zu tun. Auch Roblox, TikTok, YouTube und Discord gehören ihren jeweiligen Inhabern.',
       'Im Jarvis-Installer stecken freie Bibliotheken, zum Beispiel <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitorLib</a> (Mozilla Public License 2.0). Alle Namen, Lizenzen und Quelltexte stehen nach dem Einrichten im Jarvis-Ordner in helper/NOTICE.txt.',
-      'Beim Einrichten lädt Jarvis weitere freie Programme und Sprachmodelle direkt von ihren Anbietern. Für sie gelten deren eigene Lizenzen, manche erlauben nur private Nutzung.']]
+      'Beim Einrichten lädt Jarvis weitere freie Programme und Sprachmodelle direkt von ihren Anbietern. Für sie gelten deren eigene Lizenzen, manche erlauben nur private Nutzung.',
+      ...(OWN_FILES ? ['Diese Webseite nutzt die Schriften Geist, Pixelify Sans und Unbounded (<a href="fonts/OFL.txt">SIL Open Font License</a>) und three.js (<a href="libs/LICENSE.txt">MIT-Lizenz</a>).'] : [])]]
   ]
 };

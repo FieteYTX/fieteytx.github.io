@@ -1,3 +1,6 @@
+@font-face{font-family:'Geist';font-weight:400 700;font-display:swap;src:url(fonts/geist.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:500;font-display:swap;src:url(fonts/pixelify.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-weight:300 900;font-display:swap;src:url(fonts/unbounded.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#07071f;--ink:#f4f3ff;--soft:#c9c8e6;--a:#fff;--on:#0a0a2a;--display:Unbounded,"Arial Black",system-ui,sans-serif;--body:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--pad:max(5vw,18px)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}

@@ -1,3 +1,5 @@
 *.exe binary
 *.jar binary
 *.jpg binary
+*.woff2 binary
+libs/* -text
