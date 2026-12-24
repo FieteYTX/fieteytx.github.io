@@ -5,7 +5,8 @@ const CATS = [
     c: ['#170305', '#a32608', '#ffb02e'], a: '#ff7d3b', on: '#250602',
     short: 'Mein eigener KI-Assistent für Windows. Er hört auf „Hey Jarvis“, spricht mit mir und bedient den PC.',
     lead: 'Mein eigener KI-Assistent für Windows. Ich sage „Hey Jarvis“, und er antwortet, sucht, baut und klickt für mich.',
-    facts: [['System', 'Windows'], ['KI auf dem PC', 'Qwen über Ollama'], ['Live-Gespräch', 'Gemini']],
+    links: [['Jarvis herunterladen', '#jarvis/download']],
+    facts: [['System', 'Windows 10 oder 11'], ['KI auf dem PC', 'Qwen über Ollama'], ['Live-Gespräch', 'Gemini']],
     parts: [
       ['Reden', [
         ['Hey Jarvis', 'Das Weckwort startet sofort einen Anruf.'],
@@ -33,7 +34,8 @@ const CATS = [
     c: ['#011413', '#067a68', '#b4ff5a'], a: '#35e8bd', on: '#00211b',
     short: 'Meine Minecraft-Mod mit vielen kleinen Verbesserungen: Anzeigen, Warnungen und Helfer, alle einzeln schaltbar.',
     lead: 'Meine Minecraft-Mod mit vielen kleinen Verbesserungen. Jede lässt sich einzeln an- und ausschalten und anpassen.',
-    facts: [['Version', '0.12.0-beta.8'], ['Minecraft', '1.21.11'], ['Braucht', 'Fabric und Fabric API'], ['Java', '21 oder neuer']],
+    links: [['Mod herunterladen', '#minecraft-mod/download']],
+    facts: [['Version', '0.12.1.1'], ['Minecraft', '1.21.11'], ['Braucht', 'Fabric und Fabric API'], ['Java', '21 oder neuer']],
     parts: [
       ['Anzeigen', [
         ['Koordinaten und Uhrzeit', 'Immer im Blick, ohne F3 zu drücken.'],
@@ -51,7 +53,8 @@ const CATS = [
         ['Stoppuhr und Checkliste', 'Für Farmen, Bauprojekte und Speedruns.'],
         ['Fuel Time', 'Schätzt, wie lange der Ofen noch braucht.'],
         ['Item Highlight', 'Hebt ausgewählte Items auf dem Boden hervor.'],
-        ['Turtle Spotify', 'Zeigt, welches Lied gerade läuft.']]]
+        ['Song HUD', 'Zeigt unter Windows, welches Lied gerade läuft.'],
+        ['Turtle Profiles', 'Einstellungen speichern und als Code verschicken. Notizen und Koordinaten bleiben bei dir.']]]
     ]
   },
   {
@@ -59,19 +62,21 @@ const CATS = [
     c: ['#10031f', '#7a0f6b', '#ffcf33'], a: '#ff6aa6', on: '#27020f',
     short: 'Meine Roblox-Spiele: Böller zünden in KRAWUMM! und Pommes anbauen in Papa Frita. Dazu ein Spiel für den Browser.',
     lead: 'Meine Roblox-Spiele und ein Tower Defense für den Browser. Alle selbst gebaut.',
+    links: [['KRAWUMM! spielen', 'https://www.roblox.com/games/134301529490622', 'boeller'], ['Papa Frita spielen', 'https://www.roblox.com/games/92318032154002', 'fritten']],
     facts: [['Roblox', 'KRAWUMM! und Papa Frita'], ['Browser', 'Papa Fritas TD']],
     parts: [
       ['KRAWUMM! Böller Simulator', [
         ['100 Böller', 'Kaufen, hinstellen, anzünden und Geld verdienen.'],
         ['Alles geht kaputt', 'Krater im Boden, Häuser stürzen ein.'],
         ['Tag und Nacht', 'Um Mitternacht gibt es doppeltes Geld.'],
-        ['Spielen', '', 'Auf Roblox öffnen', 'https://www.roblox.com/games/134301529490622']]],
+        ['Spielen', '', 'KRAWUMM! auf Roblox öffnen', 'https://www.roblox.com/games/134301529490622']]],
       ['Papa Frita', [
         ['Pommes anbauen', 'Mit 3 Dollar starten, pflanzen, ernten und verkaufen.'],
         ['19 Sorten', 'Von Papa Frita über Ice und Lava bis Hacker.'],
         ['Pets aus Eiern', '10 Eierstufen mit je 5 Tieren, die beim Gärtnern helfen.'],
         ['Tag und Nacht', 'Nachts können andere Früchte klauen.'],
-        ['Wächst weiter', 'Der Garten wächst, auch wenn man nicht spielt.']]],
+        ['Wächst weiter', 'Der Garten wächst, auch wenn man nicht spielt.'],
+        ['Spielen', '', 'Papa Frita auf Roblox öffnen', 'https://www.roblox.com/games/92318032154002']]],
       ['Papa Fritas TD', [
         ['Tower Defense', 'Affen werfen Gabeln auf Kartoffeln.'],
         ['3 Upgrades', 'Tempo, Reichweite und Durchschlag.'],
@@ -83,6 +88,7 @@ const CATS = [
     c: ['#150e00', '#8a5a00', '#fff2b0'], a: '#ffd428', on: '#251900',
     short: 'Animierte Kurzvideos aus Blender. Mit Klötzchenfiguren, verrückten Regeln und einer Gans.',
     lead: 'Animierte Kurzvideos, gebaut mit Blender und Python. Meistens im Hochformat für TikTok.',
+    links: [['TikTok öffnen', 'https://www.tiktok.com/@fiete_ytx', 'tiktok'], ['YouTube öffnen', 'https://www.youtube.com/@fitex_yt', 'youtube']],
     facts: [['Format', '1080 × 1920'], ['Gebaut mit', 'Blender und Python']],
     parts: [
       ['In this town', [
@@ -109,5 +115,67 @@ const SOCIALS = [
     d: 'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'}
 ];
 
-/* Downloads of the public website: {cat, name, version, note, link, size, created}. Inside Claude the list comes from the page's database. */
-const DOWNLOADS = [];
+/* Downloads of the public website. The files lie in downloads/. After changing a file, update size and sha. */
+const DOWNLOADS = [
+  {
+    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 21', date: '24.12.2026',
+    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3155456, sha: '7665936e40ff7fb4264c85063218182a66706103671e2c71eca71dd229a7a852',
+    needs: [['System', 'Windows 10 oder 11, 64 Bit'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
+    warn: ['Jarvis kann Sicherheitslücken haben', [
+      'Jarvis ist ein Hobbyprojekt. Ich habe ihn geprüft und gefundene Lücken geschlossen, trotzdem können noch welche drin sein.',
+      'Er darf Programme starten, Dateien lesen und Befehle ausführen. Vor heiklen Schritten fragt er. Lies die Frage, bevor du Ja sagst.',
+      'Das Mikrofon wartet auf „Hey Jarvis“. Je nach Einstellung gehen Sprache und Texte an Google, Microsoft und andere Dienste.',
+      'Er aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier.']],
+    steps: [
+      'Vergleiche die Prüfsumme, wenn du die Datei nicht direkt von dieser Seite hast.',
+      'Starte Jarvis-Installer.exe. Windows warnt dabei, weil die Datei keine Signatur hat.',
+      'Wenn du mir vertraust: „Weitere Informationen“, dann „Trotzdem ausführen“. Sonst brich hier ab.',
+      'Folge der Einrichtung. Für Live-Gespräche brauchst du einen eigenen Schlüssel von Google.']
+  },
+  {
+    cat: 'minecraft-mod', name: 'Turtle Tweaks', button: 'Mod herunterladen', file: 'turtletweaks-0.12.1.1.jar', version: 'Version 0.12.1.1', date: '24.12.2026',
+    link: 'https://fieteytx.github.io/downloads/turtletweaks-0.12.1.1.jar', size: 142385, sha: 'ef45c601100884673b84fcd9ee6990b8e0d483aae72c77e63a96a7863bc0d893',
+    needs: [['Minecraft', 'Java Edition 1.21.11'], ['Fabric Loader', '0.18 oder neuer'], ['Dazu', 'Fabric API'], ['Java', '21 oder neuer']],
+    warn: ['Gut zu wissen', [
+      'Die Mod ist ein Hobbyprojekt und kann Fehler haben. Mach vorher eine Kopie von wichtigen Welten.',
+      'Nicht jeder Server erlaubt Mods. Frag nach, bevor du sie dort benutzt.',
+      'Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.']],
+    steps: [
+      'Installiere den <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener">Fabric Loader</a> für Minecraft 1.21.11.',
+      'Lade die passende <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener">Fabric API</a> herunter.',
+      'Leg beide JAR-Dateien in den Ordner <code>.minecraft/mods</code>.',
+      'Starte Minecraft mit dem Fabric-Profil.']
+  }
+];
+
+/* The public build sets this to true as soon as fonts and three.js lie on the own server. */
+const OWN_FILES = false;
+
+/* Page #hinweise */
+const NOTES = {
+  id: 'hinweise', name: 'Hinweise', info: true,
+  lead: 'Was du über die Downloads und über deine Daten auf dieser Seite wissen solltest.',
+  parts: [
+    ['Downloads', [
+      'Jarvis und Turtle Tweaks sind kostenlose Hobbyprojekte einer Privatperson. Du bekommst sie so, wie sie sind, ohne Garantie und ohne Support.',
+      'Beide können Fehler und Sicherheitslücken enthalten. Du entscheidest selbst, ob du sie herunterlädst und startest, und tust das auf eigene Verantwortung.',
+      'Soweit das Gesetz es erlaubt, hafte ich nicht für Schäden, die durch die Dateien entstehen. Für Vorsatz und grobe Fahrlässigkeit gilt das nicht.',
+      'Lade die Dateien nur von dieser Seite. Neben jedem Download steht eine Prüfsumme (SHA-256), mit der du erkennst, ob jemand die Datei verändert hat.']],
+    ['Jarvis und deine Daten', [
+      'Jarvis läuft auf deinem PC. Ich bekomme davon nichts: keine Gespräche, keine Dateien, keine Nutzungsdaten.',
+      'Einige Funktionen brauchen fremde Dienste. Mit einem Google-Schlüssel verarbeitet Google Gemini deine Gespräche, die Stimme zum Vorlesen kann von Microsoft kommen, die Websuche läuft über Exa, Karten und Wetter kommen von OpenStreetMap und Open-Meteo.',
+      '„Clip das“ speichert die letzten 60 Sekunden von Bild und Ton. Nimm andere Menschen nur auf, wenn sie einverstanden sind.',
+      'Gib Jarvis keine Passwörter und prüfe jede Rückfrage, bevor du zustimmst.']],
+    ['Diese Webseite und deine Daten', [
+      'Die Seite setzt keine Cookies, zählt keine Besucher und speichert nichts auf deinem Gerät. Was du dem kleinen Jarvis hier schreibst, bleibt in deinem Browser.',
+      'Sie liegt bei GitHub Pages. GitHub sieht beim Aufruf deine IP-Adresse und kann sie zur Sicherheit speichern.',
+      OWN_FILES ? 'Schriften und die 3D-Technik (three.js) liegen auf derselben Seite. Es werden keine weiteren Anbieter geladen.'
+        : 'Die Schriften kommen von Google Fonts, die 3D-Technik (three.js) von Cloudflare und jsDelivr. Auch diese Anbieter sehen dabei deine IP-Adresse.',
+      'Links zu Roblox, TikTok, YouTube und anderen Seiten öffnen fremde Angebote. Für die sind deren Betreiber verantwortlich.']],
+    ['Namen und Lizenzen', [
+      'Turtle Tweaks ist kein offizielles Minecraft-Produkt und nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Die Mod steht unter der MIT-Lizenz.',
+      'Jarvis hat nichts mit Marvel, Disney, Google oder Microsoft zu tun. Auch Roblox, TikTok, YouTube und Discord gehören ihren jeweiligen Inhabern.',
+      'Im Jarvis-Installer stecken freie Bibliotheken, zum Beispiel <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitorLib</a> (Mozilla Public License 2.0). Alle Namen, Lizenzen und Quelltexte stehen nach dem Einrichten im Jarvis-Ordner in helper/NOTICE.txt.',
+      'Beim Einrichten lädt Jarvis weitere freie Programme und Sprachmodelle direkt von ihren Anbietern. Für sie gelten deren eigene Lizenzen, manche erlauben nur private Nutzung.']]
+  ]
+};

@@ -179,6 +179,23 @@ window.FX = (() => {
     return v.points(-.1, 21);
   }
 
+  /* The two Roblox games: a firecracker and a bag of fries */
+  function cracker() {
+    const v = new Vox(), red = ['#e8283c', '#d61f33', '#f23a4c'];
+    v.fill(-5, 5, 0, 17, -5, 5, (x, y, z) => x * x + z * z > 27 ? null : y === 0 || y === 17 ? '#7d0f1e' : y > 5 && y < 12 ? (y === 6 || y === 11 ? '#ffb02e' : '#fff1d6') : red[(x * 3 + y + z * 5 + 60) % 3]);
+    [[0, 18], [0, 19], [1, 20], [1, 21], [2, 22], [3, 23]].forEach(([x, y]) => v.set(x, y, 0, '#d8b27a'));
+    v.ball(4, 25, 0, 1.7, 1.7, 1.7, '#ffd34d');
+    for (const [x, y, z] of [[7, 26, 0], [4, 29, 0], [1, 27, 0], [6, 28, 1], [5, 25, 3], [5, 25, -3]]) v.set(x, y, z, '#fff6c2');
+    return v.points(-.25, 25);
+  }
+  function fries() {
+    const v = new Vox(), gold = ['#ffd84f', '#ffc933', '#ffe27a'];
+    for (let y = 0; y <= 11; y++) { const w = 5 + (y >> 2); v.fill(-w, w, y, y, -3, 3, (x, _, z) => (z === 3 && y > 8 + Math.abs(x) * .5) || (Math.abs(z) < 3 && Math.abs(x) < w && y) ? null : z === 3 && Math.abs(x) < 3 && y > 2 && y < 7 ? '#ffe9c9' : x % 4 === 0 ? '#c9152b' : '#ef2b40'); }
+    [[-7, 17], [-5, 21], [-3, 18], [-1, 23], [1, 19], [3, 22], [5, 18], [7, 20]].forEach(([x, h], i) => v.fill(x, x, 2, h, i % 2, i % 2 + 1, (_, y) => y === h ? '#fff0b0' : gold[(i + (y >> 2)) % 3]));
+    [[-6, 18], [-4, 16], [-2, 20], [0, 17], [2, 21], [4, 17], [6, 19]].forEach(([x, h], i) => v.fill(x, x, 2, h, -2, -1, (_, y) => gold[(i + 1 + (y >> 2)) % 3]));
+    return v.points(-.18, 24);
+  }
+
   /* ---------- Shaders ---------- */
   const uni = {
     uT: {value: 0}, uMix: {value: 0}, uPx: {value: 1}, uSize: {value: .2}, uSquare: {value: 0}, uScatter: {value: calm ? 0 : 1}, uTalk: {value: 0}, uDim: {value: 1}, uThin: {value: 0}, uInv: {value: new THREE.Vector3(0, 0, 1)},
@@ -316,7 +333,7 @@ window.FX = (() => {
   let tall = false;
   const shapes = {}, make = {
     name: () => { tall = W / H < .85; const coral = rgb('#ff5a6e'), ice = rgb('#dfe5ff'), blue = rgb('#5a6cff'); return text(tall ? ['Fiete', '_YTX'] : ['Fiete_YTX'], (x, y, under) => under ? coral : mixc(ice, blue, Math.min(1, y * 1.25)), 40); },
-    jarvis, 'minecraft-mod': turtle, spiele: games, videos: goose, house,
+    jarvis, 'minecraft-mod': turtle, spiele: games, videos: goose, house, boeller: cracker, fritten: fries,
     clock: () => text([new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})], (x, y) => mixc(rgb('#fff0c9'), rgb('#ff7a2e'), y), 27)
   };
   for (const s of SOCIALS) make[s.id] = () => logo(s.id);
@@ -333,18 +350,21 @@ window.FX = (() => {
   for (const c of CATS) COLORS[c.id] = c.c;
   for (const s of SOCIALS) COLORS[s.id] = s.c;
   COLORS.house = COLORS.clock = COLORS.jarvis;
+  COLORS.boeller = COLORS.spiele;
+  COLORS.fritten = ['#1a0503', '#a3240c', '#ffd34d'];
   /* one figure per scene; the last slot shows the social account picked at the moment */
   const order = ['name', ...CATS.map(c => c.id), SOCIALS[0].id];
   /* where a figure stands: x, y and scale in world units */
   function place(n, detail) {
     const {x: w, y: h} = uni.uVis.value, up = W < 760;
     if (n === 'name') return up || W / H < .85 ? [0, h * .13, w * .9 / 40] : [0, h * .07, Math.min(w * .88 / 40, h * .6 / 14)];
+    if (view.center) return [0, h * (up ? .16 : .11), Math.min(w * (up ? .84 : .5) / 28, h * (up ? .4 : .58) / 28)];
     if (up) return [0, h * (detail ? .2 : .19), Math.min(w * .84 / 28, h * .4 / 28)];
     const side = detail || order.indexOf(n) % 2 ? 1 : -1;
     return [side * w * .235, detail ? 0 : -h * .01, Math.min(w * .45 / 28, h * .74 / 28)];
   }
 
-  const view = {a: 'name', b: 'name', m: 0, detail: false, scatter: 0}, anim = {on: false, t: 0, len: 1.25};
+  const view = {a: 'name', b: 'name', m: 0, detail: false, scatter: 0, center: false}, anim = {on: false, t: 0, len: 1.25};
   const mouse = {x: .5, y: .5, sx: .5, sy: .5, seen: false}, drag = {on: false, yaw: 0, v: 0, x: 0};
   const pos = {x: 0, y: 0, s: 1, set: false}, mw = new THREE.Vector2(), last = new THREE.Vector2(), e3 = new THREE.Euler(), m4 = new THREE.Matrix4();
   const world = (cx, cy) => [(cx / W - .5) * uni.uVis.value.x, (.5 - cy / H) * uni.uVis.value.y];
@@ -391,7 +411,7 @@ window.FX = (() => {
     uni.uSize.value = (A.size + (B.size - A.size) * m) * pos.s;
     uni.uPx.value = H * ratio / (2 * Math.tan(cam.fov * Math.PI / 360));
     uni.uScatter.value += (view.scatter - uni.uScatter.value) * k;
-    uni.uThin.value += ((view.detail ? 1 : 0) - uni.uThin.value) * k;
+    uni.uThin.value += ((view.detail || view.scatter > .5 ? 1 : 0) - uni.uThin.value) * k;
     uni.uTalk.value *= Math.exp(-dt * 5);
 
     mouse.sx += (mouse.x - mouse.sx) * k; mouse.sy += (mouse.y - mouse.sy) * k;
@@ -440,7 +460,7 @@ window.FX = (() => {
       addEventListener('resize', resize);
       document.documentElement.classList.add('fx');
       requestAnimationFrame(frame);
-      const todo = [...order, 'house', ...SOCIALS.map(s => s.id)], next = () => { const n = todo.shift(); if (n) { get(n); setTimeout(next, 60); } };
+      const todo = [...order, 'boeller', 'fritten', 'house', ...SOCIALS.map(s => s.id)], next = () => { const n = todo.shift(); if (n) { get(n); setTimeout(next, 60); } };
       setTimeout(next, 700);
     }
   };

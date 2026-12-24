@@ -34,12 +34,15 @@ $('nav').innerHTML = `<i class="pill"></i><a href="#start" data-i="0" aria-label
   CATS.map((c, i) => `<a href="#${c.id}" data-i="${i + 1}">${c.tiny ? `<span class="long">${c.nav}</span><span class="short">${c.tiny}</span>` : c.nav}</a>`).join('') +
   `<a href="#socials" data-i="${CATS.length + 1}" aria-label="Socials"><span class="long">Socials</span><span class="short">@</span></a>`;
 $('foot-name').innerHTML = letters('Fiete_YTX');
-$('foot').innerHTML = CATS.map(c => `<a href="#${c.id}">${c.nav}</a>`).join('') + '<a href="#start">Nach oben</a>';
+$('foot').innerHTML = CATS.map(c => `<a href="#${c.id}">${c.nav}</a>`).join('') + '<a href="#hinweise">Hinweise und Datenschutz</a><button type="button" id="trophies"></button><a href="#start">Nach oben</a>';
 const icon = s => `<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="${s.d}"/></svg>`;
 $('foot-soc').innerHTML = SOCIALS.map(s => s.url ? `<a href="${s.url}" target="_blank" rel="noopener me" aria-label="${s.name}: ${s.user}">${icon(s)}</a>` : `<a href="#socials" aria-label="${s.name}: ${s.user}">${icon(s)}</a>`).join('');
+/* A link can carry data-pose: point at it and the cloud turns into that figure */
+const links = c => c.links.map(([label, url, pose]) => `<a class="btn" href="${url}"${url[0] === '#' ? '' : ' target="_blank" rel="noopener"'}${pose ? ` data-pose="${pose}"` : ''}>${label}</a>`).join('');
+$('dock').innerHTML = CATS.slice(0, 3).flatMap(c => c.links.map(([label, url, pose]) => `<a class="ghost" href="${url}"${url[0] === '#' ? '' : ' target="_blank" rel="noopener"'} data-pose="${pose || c.id}" style="--a:${c.a};--on:${c.on}">${label}</a>`)).join('');
 $('scenes').outerHTML = CATS.map((c, i) => `
   <section class="scene" style="--accent:${c.a};--onaccent:${c.on}"><div><div class="txt">
-    <h2 class="big">${letters(c.name)}</h2><p>${c.short}</p><a class="btn" href="#${c.id}">${c.name} öffnen</a>
+    <h2 class="big">${letters(c.name)}</h2><p>${c.short}</p><div class="row">${links(c)}<a class="ghost" href="#${c.id}" aria-label="Mehr über ${c.name}">Mehr dazu</a></div>
   </div></div></section>`).join('') + `
   <section class="scene last" id="soc-scene"><div><div class="txt">
     <h2 class="big">${letters('Socials')}</h2><p>Hier findest du mich.</p>
@@ -65,21 +68,102 @@ function showSoc(i) {
   box.addEventListener('click', async e => {
     const b = e.target.closest('[data-copy]');
     if (!b) return;
-    const out = b.querySelector('span');
-    let ok = true;
-    try { await navigator.clipboard.writeText(b.dataset.copy); } catch {
-      /* no clipboard permission: copy through a hidden field */
-      const t = document.createElement('textarea');
-      t.value = b.dataset.copy; t.style.cssText = 'position:fixed;opacity:0'; t.readOnly = true;
-      document.body.append(t); t.select();
-      ok = document.execCommand('copy');
-      t.remove(); b.focus({preventScroll: true});
-    }
+    const out = b.querySelector('span'), ok = await copy(b.dataset.copy);
     out.textContent = ok ? 'Name kopiert' : 'Kopieren geht hier nicht';
     if (ok) blip(760);
     setTimeout(() => out.textContent = b.dataset.copy, 1800);
   });
 }
+
+/* ---------- Figures on demand ---------- */
+let held = 0, backTimer = 0;                            /* until then the cloud keeps the figure somebody asked for */
+function pose(shape, ms = 7000, center = false) {
+  if (!FX) return;
+  clearTimeout(backTimer);
+  held = performance.now() + ms;
+  FX.view.center = center;
+  FX.morph(shape);
+  backTimer = setTimeout(unpose, ms);
+}
+function unpose() {
+  clearTimeout(backTimer);
+  if (!held) return;
+  held = 0;
+  if (current && !current.info) FX.morph(current.id);
+}
+{
+  const hit = e => e.target.closest?.('[data-pose]');
+  for (const n of ['pointerover', 'focusin']) document.addEventListener(n, e => {
+    const a = hit(e);
+    if (!a || e.pointerType === 'touch' || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    pose(a.dataset.pose, 60000, !!a.closest('.hero'));
+    blip(480);
+  });
+  for (const n of ['pointerout', 'focusout']) document.addEventListener(n, e => {
+    const a = hit(e);
+    if (!a || a.contains(e.relatedTarget)) return;
+    clearTimeout(backTimer);
+    backTimer = setTimeout(unpose, 500);
+  });
+}
+
+/* Write a sentence letter by letter; returns a function that stops it */
+function type(out, text) {
+  if (calm) { out.textContent = text; return () => {}; }
+  let i = 0;
+  out.textContent = '';
+  const timer = setInterval(() => {
+    out.textContent = text.slice(0, ++i);
+    if (text[i - 1] !== ' ') { FX?.talk(.3); if (i % 2) blip(300 + Math.random() * 160, .05, .035); }
+    if (i >= text.length) clearInterval(timer);
+  }, 26);
+  return () => clearInterval(timer);
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    /* no clipboard permission: copy through a hidden field */
+    const t = document.createElement('textarea'), was = document.activeElement;
+    t.value = text; t.style.cssText = 'position:fixed;opacity:0'; t.readOnly = true;
+    document.body.append(t); t.select();
+    const ok = document.execCommand('copy');
+    t.remove(); was?.focus({preventScroll: true});
+    return ok;
+  }
+}
+
+/* ---------- Trophies: kept only until the page is closed ---------- */
+const TROPHIES = {
+  boom: ['Alles kaputt', 'Klick mitten in den Namen auf der Startseite.'],
+  hud: ['Innenarchitekt', 'Verschieb eine Anzeige im HUD-Baukasten.'],
+  big: ['Größter Knall', 'Zünde bei den Spielen eine Batterie.'],
+  hacker: ['Fritten-Hacker', 'Ernte eine Hacker-Fritte.'],
+  rule: ['Bürgermeister', 'Würfle fünf neue Regeln für die Stadt.'],
+  talk: ['Quasselstrippe', 'Stell dem kleinen Jarvis drei Fragen.'],
+  deep: ['Grundstein', 'Scroll auf der Startseite bis ganz nach unten.'],
+  goose: ['Gans geheim', 'Frag Jarvis nach einem bestimmten Tier.']
+};
+const won = new Set();
+let toastTimer = 0;
+function toast(title, text) {
+  $('toast').innerHTML = `<b>${title}</b><span>${text}</span>`;
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 4200);
+}
+const countTrophies = () => $('trophies').textContent = `Fortschritte: ${won.size} von ${Object.keys(TROPHIES).length}`;
+function win(id) {
+  if (won.has(id)) return;
+  won.add(id);
+  countTrophies();
+  toast('Fortschritt erzielt!', TROPHIES[id][0]);
+  blip(660, .12, .08); setTimeout(() => blip(990, .25, .08), 130);
+}
+countTrophies();
+$('trophies').addEventListener('click', () => {
+  $('shelf-list').innerHTML = Object.entries(TROPHIES).map(([id, [name, how]]) => `<li${won.has(id) ? ' class="won"' : ''}><b>${name}</b><span>${how}</span></li>`).join('');
+  $('shelf').showModal();
+});
 
 /* ---------- Demos ---------- */
 let stopDemo = null;
@@ -90,7 +174,7 @@ const DEMOS = {
       <div id="say" class="glass" aria-live="polite"><b>Klick auf einen Satz</b><span></span></div>
       <p class="note">Demo mit festen Antworten. Der echte Jarvis läuft auf meinem PC.</p>`,
     run(el) {
-      let typing = 0, back = 0;
+      let stop = () => {};
       const answer = [
         () => ['Hallo Fiete. Was kann ich für dich tun?', 'jarvis'],
         () => { const d = new Date(); return [`Es ist ${d.getHours()} Uhr${d.getMinutes() ? ' ' + d.getMinutes() : ''}.`, 'clock']; },
@@ -99,23 +183,16 @@ const DEMOS = {
       const click = e => {
         const b = e.target.closest('[data-say]');
         if (!b) return;
-        clearInterval(typing); clearTimeout(back);
+        stop();
         const [text, shape] = answer[b.dataset.say]();
         const [you, out] = $('say').children;
         you.textContent = `Du: ${b.textContent}`;
-        out.textContent = calm ? text : '';
-        FX?.morph(shape);
+        pose(shape);
         if (b.dataset.say === '3') FX?.shock(innerWidth * .72, innerHeight * .5, 1.4);
-        let i = 0;
-        if (!calm) typing = setInterval(() => {
-          out.textContent = text.slice(0, ++i);
-          if (text[i - 1] !== ' ') { FX?.talk(.3); if (i % 2) blip(300 + Math.random() * 160, .05, .035); }
-          if (i >= text.length) clearInterval(typing);
-        }, 34);
-        if (shape !== 'jarvis') back = setTimeout(() => FX?.morph('jarvis'), 7000);
+        stop = type(out, text);
       };
       el.addEventListener('click', click);
-      return () => { clearInterval(typing); clearTimeout(back); };
+      return () => stop();
     }
   },
 
@@ -153,7 +230,7 @@ const DEMOS = {
       });
       game.addEventListener('pointermove', e => {
         if (!grab || grab.id !== e.pointerId) return;
-        if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 4) { grab.moved = true; game.setPointerCapture(e.pointerId); }
+        if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 4) { grab.moved = true; game.setPointerCapture(e.pointerId); win('hud'); }
         if (grab.moved) move(grab.n, e.clientX - grab.x, e.clientY - grab.y);
       });
       const drop = () => { dragged = !!grab?.moved; grab = null; };
@@ -165,6 +242,7 @@ const DEMOS = {
         if (!d || !e.target.matches('.hud')) return;
         e.preventDefault();
         move(e.target, e.target.offsetLeft + d[0], e.target.offsetTop + d[1]);
+        win('hud');
       });
       el.addEventListener('click', e => {
         if (dragged && game.contains(e.target)) return void (dragged = false);
@@ -222,6 +300,7 @@ const DEMOS = {
   spiele: {
     title: 'Zünd selbst was an', text: 'Klick in den Himmel. Jeder Knall bringt Geld, und damit werden größere Böller frei, so wie in KRAWUMM!',
     html: `<div class="sky" id="sky" tabindex="0" role="button" aria-label="Böller zünden"><output id="cash">1 $<small>Noch nichts gezündet</small></output></div><div class="tools" id="kind"></div>`,
+    after: CATS[2].links[0],
     run() {
       const KIND = [['Knallerbse', 0, 1], ['Böller', 12, 4], ['Rakete', 60, 12], ['Batterie', 220, 50]];
       let cash = 1, shots = 0, now = 0, open = 1;
@@ -232,6 +311,7 @@ const DEMOS = {
       const fire = (cx, cy) => {
         const [x, y] = FX ? FX.world(cx, cy) : [0, 0], vis = FX ? 1 : 0;
         shots++; cash += KIND[now][2];
+        if (now === 3) win('big');
         const was = open;
         while (open < KIND.length && cash >= KIND[open][1]) open++;
         if (open > was) { now = open - 1; blip(660, .3, .08); }
@@ -252,6 +332,62 @@ const DEMOS = {
       });
       $('kind').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) { now = +b.dataset.kind; draw(); blip(560); } });
       draw();
+    },
+    more: {
+      title: 'Fritten-Garten', text: 'Pflanzen, kurz warten, ernten. Mit gedrückter Maus gehen mehrere Beete auf einmal. Im echten Papa Frita gibt es 19 Sorten und Pets.',
+      html: `<div class="glass garden"><output id="purse"></output><div class="tools" id="seeds"></div><div class="beds" id="beds"></div></div>`,
+      after: CATS[2].links[1],
+      run(el) {
+        /* name, price, yield, seconds, colours of the bag and of the fries */
+        const SEEDS = [['Papa Frita', 1, 3, 3, '#e8283c', '#ffd24a', '#f0a820'], ['Ice', 8, 22, 5, '#2f7fd6', '#d2f6ff', '#7fd4f5'], ['Lava', 40, 110, 7, '#47120c', '#ff8a2b', '#e0301a'], ['Hacker', 200, 600, 9, '#0c2b18', '#5dff7a', '#12a344']];
+        const beds = [...Array(12)].map(() => ({kind: -1, t: 0, shown: ''}));
+        let cash = 3, now = 0, open = 1;
+        $('beds').innerHTML = beds.map((_, i) => `<button type="button" data-bed="${i}"><canvas width="16" height="16"></canvas></button>`).join('');
+        const nodes = [...$('beds').children];
+        const draw = () => {
+          while (open < SEEDS.length && cash >= SEEDS[open][1]) open++;
+          $('purse').innerHTML = `${cash.toLocaleString('de-DE')} $`;
+          $('seeds').innerHTML = SEEDS.map((s, i) => `<button class="ghost" type="button" data-seed="${i}" aria-pressed="${i === now}"${i < open ? '' : ' disabled'}>${s[0]}, ${s[1]} $</button>`).join('');
+        };
+        const paint = () => beds.forEach((b, i) => {
+          const s = SEEDS[b.kind], p = s ? Math.min(1, (performance.now() - b.t) / 1000 / s[3]) : 0, step = s ? p >= 1 ? 'ripe' : Math.floor(p * 5) : 'empty';
+          if (b.shown === b.kind + ':' + step) return;
+          b.shown = b.kind + ':' + step;
+          const g = nodes[i].firstChild.getContext('2d'), box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+          g.clearRect(0, 0, 16, 16);
+          box(0, 12, 16, 4, '#6b4427'); box(0, 12, 16, 1, '#8a5a35'); box(3, 14, 2, 1, '#4d2f1a'); box(10, 13, 3, 1, '#4d2f1a');
+          if (step === 'ripe') {
+            [[4, 4], [5, 2], [7, 3], [8, 1], [10, 3], [11, 5]].forEach(([x, y], n) => box(x, y, 1, 8, s[5 + n % 2]));
+            box(6, 5, 1, 4, s[6]); box(9, 4, 1, 4, s[5]);
+            box(3, 7, 10, 6, s[4]); box(5, 9, 6, 2, '#ffffff'); box(4, 13, 8, 1, s[4]);
+          } else if (s) {
+            const h = 2 + step * 1.6 | 0;
+            box(7, 12 - h, 2, h, '#3f9b3a'); box(5, 13 - h, 2, 1, '#74d45d'); box(9, 12 - h, 2, 1, '#74d45d');
+            if (step > 2) { box(4, 10, 3, 1, '#58b947'); box(9, 9, 3, 1, '#58b947'); }
+          }
+          nodes[i].classList.toggle('ripe', step === 'ripe');
+          nodes[i].setAttribute('aria-label', `Beet ${i + 1}: ${step === 'ripe' ? s[0] + ' ernten' : s ? s[0] + ' wächst' : 'leer, pflanzen'}`);
+        });
+        const work = node => {
+          const i = +node.dataset.bed, b = beds[i], s = SEEDS[b.kind];
+          if (s && performance.now() - b.t >= s[3] * 1000) {
+            cash += s[2]; b.kind = -1;
+            blip(620 + i * 25);
+            if (s[0] === 'Hacker') win('hacker');
+            if (FX) { const r = node.getBoundingClientRect(), hex = n => [1, 3, 5].map(k => parseInt(s[n].slice(k, k + 2), 16) / 255); FX.burst(...FX.world(r.left + r.width / 2, r.top + r.height / 2), 60, 9, 0, [hex(5), hex(6)]); }
+          } else if (!s && cash >= SEEDS[now][1]) { cash -= SEEDS[now][1]; b.kind = now; b.t = performance.now(); blip(300 + i * 12); }
+          else return;
+          draw(); paint();
+        };
+        let swept = false; /* a sweep has done the work already, the click after it does nothing */
+        $('beds').addEventListener('pointerover', e => { const n = e.target.closest('[data-bed]'); if (n && e.buttons === 1 && !n.contains(e.relatedTarget)) { swept = true; work(n); } });
+        $('beds').addEventListener('pointerdown', e => { const n = e.target.closest('[data-bed]'); swept = false; if (n && e.pointerType === 'mouse' && e.button === 0) { swept = true; work(n); } });
+        $('beds').addEventListener('click', e => { const n = e.target.closest('[data-bed]'); if (n && !swept) work(n); swept = false; });
+        $('seeds').addEventListener('click', e => { const n = e.target.closest('[data-seed]'); if (n) { now = +n.dataset.seed; draw(); blip(560); $('seeds').children[now].focus({preventScroll: true}); } });
+        draw(); paint();
+        const timer = setInterval(paint, 200);
+        return () => clearInterval(timer);
+      }
     }
   },
 
@@ -265,6 +401,7 @@ const DEMOS = {
         ['becomes true', 'turns into a goose', 'has to be said twice', 'belongs to the mayor', 'gets a driving license', 'costs one memory', 'votes for the mayor', 'moves next door', 'starts to sing', 'has to go to school', 'is arrested', 'gets a birthday party'],
         ['the next day', 'at midnight', 'every Monday', 'until someone laughs', 'before breakfast', 'when it rains', 'after three lies', 'for exactly one hour']];
       const now = ['', '', ''], timers = [];
+      let rolls = 0;
       const spin = i => {
         const n = el.querySelector(`[data-r="${i}"]`);
         let t = pick(REEL[i]);
@@ -281,9 +418,9 @@ const DEMOS = {
         }, 28);
       };
       el.querySelector('.rule>p').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) spin(+b.dataset.r); });
-      $('roll').addEventListener('click', () => { [0, 1, 2].forEach(spin); FX?.shock(innerWidth * .5, innerHeight * .5, .8); });
+      $('roll').addEventListener('click', () => { if (++rolls === 5) win('rule'); [0, 1, 2].forEach(spin); FX?.shock(innerWidth * .5, innerHeight * .5, .8); });
       $('copy').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(`In this town, ${now.join(' ')}.`); $('copy').textContent = 'Kopiert'; } catch { $('copy').textContent = 'Kopieren geht hier nicht'; }
+        $('copy').textContent = await copy(`In this town, ${now.join(' ')}.`) ? 'Kopiert' : 'Kopieren geht hier nicht';
         setTimeout(() => { if ($('copy')) $('copy').textContent = 'Kopieren'; }, 1800);
       });
       [0, 1, 2].forEach(i => { now[i] = REEL[i][0]; el.querySelector(`[data-r="${i}"]`).textContent = now[i]; });
@@ -295,9 +432,9 @@ const DEMOS = {
 /* ---------- Pages ---------- */
 let current = null, homeScroll = 0, first = true, turn = 0;
 async function route() {
-  const cat = CATS.find(c => c.id === location.hash.slice(1)) || null, my = ++turn;
+  const [id, part] = location.hash.slice(1).split('/'), cat = [...CATS, NOTES].find(c => c.id === id) || null, my = ++turn;
   const spot = () => location.hash === '#socials' ? $('soc-scene').offsetTop : 0;
-  if (cat === current && !first) { if (!cat) scrollTo({top: spot(), behavior: calm ? 'auto' : 'smooth'}); return; }
+  if (cat === current && !first) return part ? toFiles() : scrollTo({top: cat ? 0 : spot(), behavior: calm ? 'auto' : 'smooth'});
   if (cat && !current) homeScroll = first ? 0 : scrollY;
   if (!first && !calm) {
     FX?.shock(innerWidth / 2, innerHeight / 2, 1.6);
@@ -310,28 +447,41 @@ async function route() {
   first = false;
   stopDemo?.();
   stopDemo = null;
+  clearTimeout(backTimer);
+  held = 0;
+  if (FX) FX.view.center = false;
   $('home').hidden = !!cat;
   $('view').hidden = !cat;
-  if (cat) {
-    const demo = DEMOS[cat.id];
+  const facts = c => `<dl class="facts">${c.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>`;
+  if (cat?.info) {
+    $('view').innerHTML = `
+      <div class="head notes"><div><h1 class="big" tabindex="-1" style="outline:0">${letters(cat.name)}</h1><p class="lead">${cat.lead}</p></div></div>
+      <div class="block">${cat.parts.map(p => `<section class="part text"><h2>${p[0]}</h2><div>${p[1].map(x => `<p>${x}</p>`).join('')}</div></section>`).join('')}</div>`;
+    scrollTo(0, 0);
+    if (!start) $('view').querySelector('h1').focus({preventScroll: true});
+    if (FX) { FX.view.detail = true; FX.view.scatter = 1; }
+  } else if (cat) {
+    const demo = DEMOS[cat.id], blocks = demo.inHead ? [] : [demo, demo.more].filter(Boolean);
     $('view').innerHTML = `
       <div class="head"><div>
         <h1 class="big" tabindex="-1" style="outline:0">${letters(cat.name)}</h1>
         <p class="lead">${cat.lead}</p>
-        ${demo.inHead ? `<div id="try" style="margin-bottom:30px">${demo.html}</div>` : `<dl class="facts">${cat.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>`}
-        <button class="btn" type="button" data-jump>Zu den Downloads</button>
+        <div class="row">${links(cat)}</div>
+        ${demo.inHead ? `<div data-try>${demo.html}</div>` : facts(cat)}
       </div></div>
-      ${demo.inHead ? '' : `<section class="block" id="try"><h2>${demo.title}</h2><p>${demo.text}</p>${demo.html}</section>`}
-      <div class="block">${demo.inHead ? `<dl class="facts" style="margin-bottom:70px">${cat.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>` : ''}${cat.parts.map(p => `
+      ${blocks.map(b => `<section class="block" data-try><h2>${b.title}</h2><p>${b.text}</p>${b.html}${b.after ? `<p class="after"><a class="btn" href="${b.after[1]}" target="_blank" rel="noopener">${b.after[0]}</a></p>` : ''}</section>`).join('')}
+      <div class="block">${demo.inHead ? facts(cat) : ''}${cat.parts.map(p => `
         <section class="part"><h2>${p[0]}</h2><ul>${p[1].map(i => `<li><b>${i[0]}</b><span>${i[1]}${i[3] ? `<a href="${i[3]}" target="_blank" rel="noopener">${i[2]}</a>` : ''}</span></li>`).join('')}</ul></section>`).join('')}</div>
       <section class="block" id="dl"><div class="files glass">
-        <div class="bar"><h2>Downloads</h2><button class="btn" type="button" data-add>Datei hinzufügen</button></div>
+        <div class="bar"><h2 tabindex="-1" style="outline:0">Download</h2><button class="btn" type="button" data-add>Datei hinzufügen</button></div>
         <div id="list"></div>
       </div></section>`;
     drawFiles();
     scrollTo(0, 0);
-    stopDemo = demo.run($('try')) || null;
-    if (!start) $('view').querySelector('h1').focus({preventScroll: true});
+    const places = $('view').querySelectorAll('[data-try]'), stops = (demo.inHead ? [demo] : blocks).map((b, i) => b.run(places[i]));
+    stopDemo = () => stops.forEach(s => s?.());
+    if (part) toFiles(true);
+    else if (!start) $('view').querySelector('h1').focus({preventScroll: true});
     if (FX) { FX.view.detail = true; start ? FX.set(cat.id, cat.id, 0) : FX.morph(cat.id); }
   } else {
     $('view').innerHTML = '';
@@ -339,18 +489,25 @@ async function route() {
     if (FX) { FX.view.detail = false; FX.view.scatter = 0; }
   }
   measure();
-  mark(cat ? CATS.indexOf(cat) + 1 : spot() ? SOC : 0, true);
+  mark(cat ? cat.info ? -1 : CATS.indexOf(cat) + 1 : spot() ? SOC : 0, true);
   document.documentElement.classList.remove('swap');
 }
 
+function toFiles(now) {
+  if (!$('dl')) return;
+  $('dl').scrollIntoView({behavior: now || calm ? 'auto' : 'smooth'});
+  $('dl').querySelector('h2').focus({preventScroll: true});
+}
+
 /* Navigation pill and accent colour follow the category in view */
-let marked = -1;
+let marked = -2;
 function mark(i, force) {
   if (i === marked && !force) return;
   marked = i;
   const c = i === SOC ? SOCIALS[soc] : CATS[i - 1], root = document.documentElement.style;
   root.setProperty('--a', c ? c.a : '#ffffff');
   root.setProperty('--on', c ? c.on : '#0a0a2a');
+  if (i < 0) $('nav').querySelector('.pill').style.width = 0;
   $('nav').querySelectorAll('a').forEach(a => {
     const on = +a.dataset.i === i;
     a.classList.toggle('act', on);
@@ -380,7 +537,8 @@ document.documentElement.addEventListener('pointerleave', () => $('cur').style.o
 let glide = 0;
 window.onFrame = (now, dt) => {
   if (FX) {
-    if (current) FX.view.scatter = FX.smooth(innerHeight * .25, innerHeight * .95, scrollY);
+    if (held && !FX.view.center) FX.view.scatter = 0;     /* a figure somebody asked for shows up anywhere on the page */
+    else if (current) FX.view.scatter = current.info ? 1 : FX.smooth(innerHeight * .25, innerHeight * .95, scrollY);
     else if (tops.length) {
       let i = 0;
       while (i < tops.length - 1 && scrollY >= tops[i + 1]) i++;
@@ -389,12 +547,14 @@ window.onFrame = (now, dt) => {
       glide += (want - glide) * (1 - Math.exp(-dt * 7));
       if (Math.abs(want - glide) < .0005) glide = want;
       const a = Math.min(FX.order.length - 1, Math.floor(glide)), b = Math.min(FX.order.length - 1, a + 1), v = FX.view, shown = v.m > .5 ? v.b : v.a;
-      if (FX.busy()) glide = want;
+      if (FX.busy() || held) glide = want;
       else if (shown !== FX.order[a] && shown !== FX.order[b]) { glide = want; FX.morph(FX.order[Math.round(want)]); }
-      else FX.set(FX.order[a], FX.order[b], glide - a);
+      else { FX.view.center = false; FX.set(FX.order[a], FX.order[b], glide - a); }
       mark(Math.min(SOC, i + (f > .62 ? 1 : 0)));
-      /* narrow screens: the logo falls apart before the footer text slides over it */
-      if (innerWidth < 760) FX.view.scatter = FX.smooth(innerHeight * .04, innerHeight * .3, scrollY - tops[tops.length - 1]);
+      /* the logo falls apart before the footer text slides over it */
+      if (scrollY + innerHeight > document.documentElement.scrollHeight - 30 && scrollY > innerHeight) win('deep');
+      const [from, to] = innerWidth < 760 ? [.04, .3] : [.2, .52];
+      if (!held) FX.view.scatter = FX.smooth(innerHeight * from, innerHeight * to, scrollY - tops[tops.length - 1]);
       /* nobody pointing at an account: walk through the logos */
       if (want < SOC - .02 || socHeld || calm) socNext = now + 4500;
       else if (now > socNext) { socNext = now + 4500; showSoc((soc + 1) % SOCIALS.length); }
@@ -418,6 +578,10 @@ window.onFrame = (now, dt) => {
   }
 };
 
+document.addEventListener('pointerdown', e => {
+  if (!marked && !current && !e.target.closest('a,button,dialog') && Math.abs(e.clientY - innerHeight * .43) < innerHeight * .18) win('boom');
+});
+
 /* A click on the background: sparks in the colour of the category, real fireworks for the games */
 window.onShock = (cx, cy, x, y) => {
   if (document.elementFromPoint(cx, cy)?.closest('.sky')) return;
@@ -426,20 +590,36 @@ window.onShock = (cx, cy, x, y) => {
 };
 
 /* ---------- Downloads: rows live in the page's database ---------- */
-let db = null, assets = null, files = [], state = 'wait';
+let db = null, assets = null, files = DOWNLOADS, state = 'wait';
 const size = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 const slot = (t, s) => `<div class="slot"><div><b>${t}</b><p>${s}</p></div></div>`;
+
+const card = f => `<article class="load">
+  <div>
+    <header><h3>${f.name}</h3><p>${f.version} vom ${f.date}, ${size(f.size)}</p></header>
+    <div class="get"><a class="btn" href="${f.link}" data-get="${f.cat}"${window.claude ? ' target="_blank" rel="noopener"' : ` download="${f.file}"`}>${f.button}</a>
+      <p>Download und Benutzung auf eigene Verantwortung. <a href="#hinweise">Alle Hinweise</a></p>
+      <dl class="needs">${f.needs.map(n => `<div><dt>${n[0]}</dt><dd>${n[1]}</dd></div>`).join('')}</dl>
+      <div class="sum"><p>Prüfsumme (SHA-256)</p><code>${f.sha}</code><button class="plain" type="button" data-sum="${f.sha}">Prüfsumme kopieren</button></div></div>
+  </div>
+  <div>
+    <section class="warn"><h3>${f.warn[0]}</h3><ul>${f.warn[1].map(x => `<li>${x}</li>`).join('')}</ul></section>
+    <section class="steps"><h3>Installieren</h3><ol>${f.steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol></section>
+  </div>
+</article>`;
 
 function drawFiles() {
   const box = $('list');
   if (!box || !current) return;
-  const mine = files.filter(f => f.cat === current.id);
+  const mine = files.filter(f => f.cat === current.id && !f.sha), cards = DOWNLOADS.filter(f => f.cat === current.id).map(card).join('');
   const mineToEdit = state === 'ok';
+  $('dl').hidden = state === 'public' && !cards;
   document.querySelector('[data-add]').hidden = !mineToEdit;
-  if (state === 'wait') box.innerHTML = slot('Downloads werden geladen', 'Das dauert nur einen Moment.');
+  if (cards && !mine.length) box.innerHTML = cards;
+  else if (state === 'wait') box.innerHTML = slot('Downloads werden geladen', 'Das dauert nur einen Moment.');
   else if (state === 'off') box.innerHTML = slot('Downloads sind hier nicht erreichbar', 'Öffne die Seite in Claude und melde dich an.');
   else if (!mine.length) box.innerHTML = mineToEdit ? slot('Noch keine Datei', 'Mit „Datei hinzufügen“ kommt die erste Version hierher.') : slot('Bald verfügbar', 'Hier gibt es noch keinen Download.');
-  else box.innerHTML = mine.map(f => {
+  else box.innerHTML = cards + mine.map(f => {
     const ok = f.asset ? /^[\w-]+$/.test(f.asset) : /^https:\/\//.test(f.link || '');
     const href = f.asset ? '/_blob/' + f.asset : f.link;
     const meta = [f.version, f.size ? size(+f.size) : '', new Date(+f.created || 0).toLocaleDateString('de-DE')].filter(Boolean).join(', ');
@@ -450,7 +630,7 @@ function drawFiles() {
 }
 
 (async () => {
-  if (!window.claude) { files = DOWNLOADS; state = 'public'; return drawFiles(); }
+  if (!window.claude) { state = 'public'; return drawFiles(); }
   const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : null;
   const timer = setTimeout(() => { if (state === 'wait') { state = 'off'; drawFiles(); } }, 10000);
   const off = () => { clearTimeout(timer); state = 'off'; drawFiles(); };
@@ -499,7 +679,14 @@ $('form').addEventListener('submit', async e => {
 $('cancel').addEventListener('click', () => $('add').close());
 
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-jump]')) return $('dl').scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
+  const here = current && e.target.closest('a[href$="/download"]');
+  if (here && here.hash.startsWith('#' + current.id + '/')) { e.preventDefault(); history.replaceState(null, '', here.hash); return toFiles(); }
+  const get = e.target.closest('[data-get]');
+  if (get) { pose(get.dataset.get, 5000); FX?.shock(innerWidth * .7, innerHeight * .5, 1.5); return toast('Download gestartet', 'Lies vorher die Hinweise daneben.'); }
+  const sum = e.target.closest('[data-sum]');
+  if (sum) { sum.textContent = await copy(sum.dataset.sum) ? 'Prüfsumme kopiert' : 'Kopieren geht hier nicht'; return setTimeout(() => sum.textContent = 'Prüfsumme kopieren', 1800); }
+  const shut = e.target.closest('[data-close]');
+  if (shut) return shut.closest('dialog').close();
   if (e.target.closest('[data-add]')) { $('add').dataset.cat = current.id; say(''); return $('add').showModal(); }
   const near = !current && e.target.closest('a[href="#start"],a[href="#socials"]');
   if (near) { e.preventDefault(); return scrollTo({top: near.hash === '#socials' ? $('soc-scene').offsetTop : 0, behavior: calm ? 'auto' : 'smooth'}); }
@@ -517,6 +704,68 @@ document.addEventListener('click', async e => {
     await db.doc('files/' + f.id).delete();
     if (f.asset && assets) await assets.delete(f.asset);
   } catch { del.disabled = false; del.textContent = 'Löschen hat nicht geklappt'; }
+});
+
+/* ---------- The little Jarvis: fixed answers, nothing leaves the page ---------- */
+const open = (label, url) => ({label, url}), KRAWUMM = CATS[2].links[0], FRITA = CATS[2].links[1];
+const number = n => n.toLocaleString('de-DE', {maximumFractionDigits: 4});
+const KNOW = [
+  [/(-?\d+(?:[.,]\d+)?)\s*(plus|\+|minus|-|mal|x|\*|geteilt durch|durch|\/|:)\s*(-?\d+(?:[.,]\d+)?)/, m => {
+    const a = +m[1].replace(',', '.'), b = +m[3].replace(',', '.'), o = m[2], r = /plus|\+/.test(o) ? a + b : /minus|-/.test(o) ? a - b : /mal|x|\*/.test(o) ? a * b : a / b;
+    return {text: Number.isFinite(r) ? `Das ist ${number(r)}.` : 'Durch null teilen kann nicht mal ich.'}; }],
+  [/(lad|download|installier|hol|gib).*(mod|minecraft|turtle)|(mod|minecraft|turtle).*(lad|download|installier)/, () => ({text: 'Hier geht es zum Download von Turtle Tweaks.', shape: 'minecraft-mod', link: open('Zum Download', '#minecraft-mod/download')})],
+  [/lad|download|installier/, () => ({text: 'Mich gibt es für Windows. Lies vor dem Start bitte die Hinweise.', link: open('Zum Download', '#jarvis/download')})],
+  [/sicher|virus|viren|gefähr|lücke|hack(?!er)|daten|cookie|datenschutz/, () => ({text: 'Fiete hat die Downloads auf Sicherheitslücken geprüft und die gefundenen geschlossen. Es können trotzdem noch welche drin sein.', link: open('Hinweise lesen', '#hinweise')})],
+  [/krawumm|böller|boeller|knall/, () => ({text: 'KRAWUMM! ist der Böller Simulator auf Roblox. Ich habe schon mal einen hingestellt.', shape: 'boeller', link: open(...KRAWUMM)})],
+  [/frit|papa|pommes|garten/, () => ({text: 'In Papa Frita baust du Pommes an. Du startest mit 3 Dollar.', shape: 'fritten', link: open(...FRITA)})],
+  [/feuerwerk|rakete|silvester/, () => { for (let i = 0; i < 7; i++) { const x = (Math.random() - .5) * 34, y = Math.random() * 12; FX?.rise(x, y, i * .22); FX?.burst(x, y, 340, 26, .75 + i * .22); boom(1, .75 + i * .22); } return {text: 'Achtung, es wird laut. Also nur, wenn der Ton an ist.', shape: ''}; }],
+  [/weihnacht|heiligabend|christkind/, () => { const n = new Date(), y = n.getFullYear(), at = d => new Date(y, 11, d), left = Math.ceil((at(24) - n) / 864e5);
+    return {text: n >= at(24) && n < at(27) ? 'Frohe Weihnachten!' : `Bis Heiligabend ${left === 1 ? 'ist es noch 1 Tag' : `sind es noch ${left > 0 ? left : Math.ceil((new Date(y + 1, 11, 24) - n) / 864e5)} Tage`}.`}; }],
+  [/spät|uhrzeit|wie viel uhr/, () => { const d = new Date(); return {text: `Es ist ${d.getHours()} Uhr${d.getMinutes() ? ' ' + d.getMinutes() : ''}.`, shape: 'clock'}; }],
+  [/datum|welcher tag|heute/, () => ({text: `Heute ist ${new Date().toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}.`})],
+  [/haus/, () => ({text: 'Ein Haus mit rotem Dach. Der echte Jarvis baut so etwas in Blender.', shape: 'house'})],
+  [/gans|gerald|ente|vogel/, () => { win('goose'); return {text: 'Das ist Gerald. Er hat einen Führerschein.', shape: 'videos'}; }],
+  [/schildkr|mod|minecraft|turtle/, () => ({text: 'Turtle Tweaks bringt Anzeigen, Warnungen und Helfer in Minecraft.', shape: 'minecraft-mod', link: open('Mod ansehen', '#minecraft-mod')})],
+  [/tiktok/, () => ({text: `Auf TikTok heißt der Kanal ${SOCIALS[0].user}.`, shape: 'tiktok', link: open('TikTok öffnen', SOCIALS[0].url)})],
+  [/youtube/, () => ({text: `Auf YouTube heißt der Kanal ${SOCIALS[1].user}.`, shape: 'youtube', link: open('YouTube öffnen', SOCIALS[1].url)})],
+  [/discord/, () => ({text: `Auf Discord ist es ${SOCIALS[3].user}.`, shape: 'discord'})],
+  [/video|film|town/, () => ({text: '„In this town“ erzählt von Städten mit verrückten Regeln.', shape: 'videos', link: open('Videos ansehen', '#videos')})],
+  [/roblox|spiel|zock/, () => ({text: 'Es gibt KRAWUMM! und Papa Frita auf Roblox.', shape: 'spiele', link: open('Spiele ansehen', '#spiele')})],
+  [/(ton|sound|musik|laut|leise|stumm)/, () => { $('snd').click(); return {text: loud ? 'Ton ist an.' : 'Ton ist aus.'}; }],
+  [/würfel|zufall/, () => ({text: `Gewürfelt: ${1 + Math.floor(Math.random() * 6)}.`})],
+  [/fiete|wer hat|macher/, () => ({text: 'Fiete baut Spiele, Mods, Videos und mich.', shape: 'name'})],
+  [/wer bist|was bist|jarvis|hallo|hey|hi\b|moin/, () => ({text: 'Ich bin die kleine Ausgabe von Jarvis, nur für diese Seite. Der große läuft auf dem PC und kann viel mehr.', shape: 'jarvis', link: open('Jarvis ansehen', '#jarvis')})]
+];
+const TIPS = ['Wie spät ist es?', 'Zünd ein Feuerwerk', 'Bau mir ein Haus', 'Was ist 17 mal 23?', 'Ist der Download sicher?', 'Zeig mir die Pommes'];
+let stopTalk = () => {}, asked = 0;
+function ask(question) {
+  const q = question.trim().toLowerCase();
+  if (!q) return;
+  let answer = null;
+  for (const [rule, say] of KNOW) { const m = rule.exec(q); if (m) { answer = say(m); break; } }
+  answer ??= {text: 'Das kann ich hier nicht. Probier einen von den Sätzen unten.'};
+  stopTalk();
+  $('ask-you').textContent = `Du: ${question.trim()}`;
+  stopTalk = type($('ask-out'), answer.text);
+  $('ask-link').innerHTML = answer.link ? `<a class="btn" href="${answer.link.url}"${answer.link.url[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${answer.link.label}</a>` : '';
+  if (answer.shape !== '') pose(answer.shape || 'jarvis', 8000, !current && scrollY < innerHeight * .6);
+  if (++asked === 3) win('talk');
+}
+function openAsk() {
+  if ($('ask').open) return;
+  $('ask-tips').innerHTML = TIPS.map(t => `<button class="ghost" type="button">${t}</button>`).join('');
+  $('ask').showModal();
+  $('ask-in').focus();
+  if (!asked) { stopTalk = type($('ask-out'), 'Hallo. Was willst du wissen?'); pose('jarvis', 8000, !current && scrollY < innerHeight * .6); }
+}
+$('askbtn').addEventListener('click', openAsk);
+$('ask-form').addEventListener('submit', e => { e.preventDefault(); ask($('ask-in').value); $('ask-in').value = ''; });
+$('ask-tips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+$('ask-link').addEventListener('click', e => { if (e.target.closest('a')) $('ask').close(); });
+$('ask').addEventListener('close', () => { stopTalk(); unpose(); });
+for (const d of [$('ask'), $('shelf')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+addEventListener('keydown', e => {
+  if (e.key === 'k' && (e.ctrlKey || e.metaKey) || e.key === '/' && !e.target.closest?.('input,textarea,dialog')) { e.preventDefault(); openAsk(); }
 });
 
 addEventListener('hashchange', route);

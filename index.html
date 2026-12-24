@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiete_YTX: Jarvis, Minecraft-Mod, Roblox-Spiele und Videos</title>
 <meta name="description" content="Die Website von Fiete_YTX. Hier findest du meine Projekte: den Assistenten Jarvis, eine Minecraft-Mod, die Roblox-Spiele KRAWUMM! und Papa Frita, Videos und meine Socials.">
@@ -14,6 +15,11 @@
 <meta property="og:title" content="Fiete_YTX: Jarvis, Minecraft-Mod, Roblox-Spiele und Videos">
 <meta property="og:description" content="Die Website von Fiete_YTX. Hier findest du meine Projekte: den Assistenten Jarvis, eine Minecraft-Mod, die Roblox-Spiele KRAWUMM! und Papa Frita, Videos und meine Socials.">
 <meta property="og:url" content="https://fieteytx.github.io/">
+<meta property="og:image" content="https://fieteytx.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Name Fiete_YTX aus leuchtenden Punkten">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://fieteytx.github.io/", "inLanguage": "de", "mainEntity": {"@type": "Person", "name": "Fiete_YTX", "alternateName": ["Fiete YTX", "fieteytx", "Fitex_Yt"], "url": "https://fieteytx.github.io/", "sameAs": ["https://www.tiktok.com/@fiete_ytx", "https://www.youtube.com/@fitex_yt", "https://www.roblox.com/users/profile?username=Fitex_Yt"]}}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Pixelify+Sans:wght@500&family=Unbounded:wght@300..900&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -24,18 +30,38 @@
 <nav id="nav" aria-label="Kategorien"></nav>
 <button id="snd" type="button" aria-pressed="false" aria-label="Ton"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 
+<button id="askbtn" type="button" aria-keyshortcuts="Control+K"><i aria-hidden="true"></i><span>Frag Jarvis</span></button>
+<div id="toast" role="status"></div>
+
 <div id="page">
   <div id="home">
     <section class="scene hero" style="--accent:#fff;--onaccent:#0a0a2a"><div><div class="txt">
       <h1 class="sr">Fiete_YTX</h1>
       <p>Hier liegen meine Projekte. Fahr durch den Namen, klick hinein und scroll weiter.</p>
-      <a class="btn" href="#jarvis">Jarvis öffnen</a>
+      <div class="dock" id="dock"></div>
     </div></div></section>
     <div id="scenes" style="display:contents"></div>
   </div>
   <main id="view" hidden></main>
-  <footer><p class="big" id="foot-name"></p><div class="row" id="foot-soc"></div><div class="row" id="foot"></div></footer>
+  <footer><p class="big" id="foot-name"></p><div class="row" id="foot-soc"></div><div class="row" id="foot"></div>
+    <p class="fine">Jarvis und Turtle Tweaks sind Hobbyprojekte und können Fehler und Sicherheitslücken haben. Download und Benutzung auf eigene Verantwortung.</p></footer>
 </div>
+
+<dialog id="ask" aria-label="Frag Jarvis">
+  <p id="ask-you"></p>
+  <p id="ask-out" aria-live="polite"></p>
+  <div id="ask-link"></div>
+  <form id="ask-form"><input id="ask-in" maxlength="120" autocomplete="off" aria-label="Deine Frage" placeholder="Frag mich etwas"><button class="btn">Fragen</button></form>
+  <div class="tools" id="ask-tips"></div>
+  <p class="note">Feste Antworten, keine KI. Was du hier schreibst, bleibt in deinem Browser.</p>
+  <button class="plain" type="button" data-close>Schließen</button>
+</dialog>
+
+<dialog id="shelf" aria-labelledby="shelf-h">
+  <h2 id="shelf-h">Fortschritte</h2>
+  <ul id="shelf-list"></ul>
+  <button class="btn" type="button" data-close>Schließen</button>
+</dialog>
 
 <dialog id="add" aria-labelledby="add-h">
   <form id="form" novalidate>
