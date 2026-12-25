@@ -118,9 +118,9 @@ const SOCIALS = [
 /* Downloads of the public website. The files lie in downloads/. After changing a file, update size and sha. */
 const DOWNLOADS = [
   {
-    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 22', date: '25.12.2026',
-    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3277312, sha: 'b5b82dc0a6d24df71b82471c87ac66435645f7081d3454f9fc178f6281f78b9c',
-    needs: [['Zugangscode', 'bekommst du nur von mir'], ['System', 'Windows 10 oder 11, 64 Bit'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
+    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 23', date: '25.12.2026',
+    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3280384, sha: '1e538ea29886331b15787c61a7be0c4c160f85e790b5abb065763101957114a7',
+    needs: [['Zugangscode', 'bekommst du nur von mir'], ['System', 'Windows 10 oder 11, 64 Bit'], ['Browser', 'Edge, Chrome, Brave oder Vivaldi'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
     warn: ['Jarvis kann Sicherheitslücken haben', [
       'Jarvis ist ein Hobbyprojekt. Ich habe ihn geprüft und gefundene Lücken geschlossen, trotzdem können noch welche drin sein.',
       'Er darf Programme starten, Dateien lesen und Befehle ausführen. Vor heiklen Schritten fragt er. Lies die Frage, bevor du Ja sagst.',
