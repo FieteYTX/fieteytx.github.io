@@ -124,9 +124,9 @@ const DOWNLOADS = [
     warn: ['Jarvis kann Sicherheitslücken haben', [
       'Jarvis ist ein Hobbyprojekt. Ich habe ihn geprüft und gefundene Lücken geschlossen, trotzdem können noch welche drin sein.',
       'Er darf Programme starten, Dateien lesen und Befehle ausführen. Vor heiklen Schritten fragt er. Lies die Frage, bevor du Ja sagst.',
-      'Das Mikrofon wartet auf „Hey Jarvis“. Je nach Einstellung gehen Sprache und Texte an Google, Microsoft und andere Dienste.',
+      'Das Mikrofon wartet auf „Hey Jarvis“. Je nach Einstellung gehen Sprache und Texte an Google, Microsoft und andere Dienste. Schaut Jarvis mit deinem Google-Schlüssel auf den Bildschirm, zum Beispiel um etwas anzuklicken, geht ein Bild vom ganzen Bildschirm an Google.',
       'Er läuft nur mit einem Zugangscode von mir. Ich kann ihn begrenzen und jederzeit ausschalten, dann startet Jarvis bei dir nicht mehr.',
-      'Er aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier.']],
+      'Er aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier. Hast du Jarvis schon, macht der neue Installer nur das Update und deine Einstellungen bleiben.']],
     steps: [
       'Vergleiche die Prüfsumme, wenn du die Datei nicht direkt von dieser Seite hast.',
       'Starte Jarvis-Installer.exe. Windows warnt dabei, weil die Datei keine Signatur hat.',
