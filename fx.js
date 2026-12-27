@@ -155,6 +155,13 @@ window.FX = (() => {
     g.fillStyle = c; g.fill(new Path2D(SOCIALS.find(s => s.id === 'roblox').d));
   }, () => [1, .22, .52]);
 
+  /* The Zuruf logo: a tin can telephone whose string makes a Z */
+  const tin = () => plate(g => {
+    g.scale(24 / 350, 24 / 350); g.translate(-81, -81); g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = '#ffc145'; g.lineWidth = 44; g.stroke(new Path2D('M152 160H352L160 352H360'));
+    for (const [x, y] of [[146, 160], [366, 352]]) for (const [r, c] of [[63, '#e8f1f2'], [37, '#14606e'], [17, '#ffc145']]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  }, q => q.map(v => v * .55), 21);
+
   function goose() {
     const v = new Vox(), w = '#fffdf2', o = '#ff8a1f', k = '#181008', d = '#5b4420';
     v.ball(0, 8, -2, 5.3, 4.8, 7.4, w);
@@ -333,7 +340,7 @@ window.FX = (() => {
   let tall = false;
   const shapes = {}, make = {
     name: () => { tall = W / H < .85; const coral = rgb('#ff5a6e'), ice = rgb('#dfe5ff'), blue = rgb('#5a6cff'); return text(tall ? ['Fiete', '_YTX'] : ['Fiete_YTX'], (x, y, under) => under ? coral : mixc(ice, blue, Math.min(1, y * 1.25)), 40); },
-    jarvis, 'minecraft-mod': turtle, spiele: games, videos: goose, house, boeller: cracker, fritten: fries,
+    jarvis, 'minecraft-mod': turtle, spiele: games, videos: goose, zuruf: tin, house, boeller: cracker, fritten: fries,
     clock: () => text([new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})], (x, y) => mixc(rgb('#fff0c9'), rgb('#ff7a2e'), y), 27)
   };
   for (const s of SOCIALS) make[s.id] = () => logo(s.id);

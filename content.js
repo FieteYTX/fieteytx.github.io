@@ -100,6 +100,29 @@ const CATS = [
         ['Sundial', 'Schnelle Schnitte, rote Silhouetten und Glitch-Effekte.'],
         ['Musik', 'Mit eigenem Techno-Track.']]]
     ]
+  },
+  {
+    id: 'zuruf', nav: 'Zuruf', name: 'Zuruf',
+    c: ['#031319', '#14606e', '#ffc145'], a: '#ffc145', on: '#241800',
+    short: 'Meine App zum Anrufen, Streamen und Schreiben. Dateien dürfen so groß sein, wie ihr wollt.',
+    lead: 'Meine Windows-App für zwei: anrufen, Spiele streamen, schreiben und Dateien ohne Größenlimit schicken. Alles geht direkt von PC zu PC.',
+    links: [['Zuruf herunterladen', '#zuruf/download']],
+    facts: [['Version', '1.0.0'], ['System', 'Windows 10 oder 11'], ['Konto', 'nicht nötig'], ['Gebaut mit', 'Electron und WebRTC']],
+    parts: [
+      ['Anrufen', [
+        ['Mit Code verbinden', 'Einmal den Code vom Freund eingeben, danach findet ihr euch von selbst.'],
+        ['Stimme und Kamera', 'Stummschalten, Lautstärke und Kamera direkt im Anruf.'],
+        ['Zu zweit', 'Mehrere Freunde gehen, ein Anruf ist aber immer zu zweit.']]],
+      ['Streamen', [
+        ['Spiel oder Bildschirm', 'Ein einzelnes Fenster oder alles, bis etwa 60 Bilder pro Sekunde.'],
+        ['Spielton', 'Auf Wunsch hört dein Freund nur den Ton aus diesem Fenster.'],
+        ['Über die Grafikkarte', 'H.265 oder H.264, je nachdem, was beide PCs können.']]],
+      ['Schreiben und schicken', [
+        ['Ohne Größenlimit', 'Fotos, Videos und Dateien, auch viele Gigabyte.'],
+        ['Geht weiter', 'Bricht die Verbindung ab, lädt die Datei später an derselben Stelle weiter.'],
+        ['Chat', 'Antworten, bearbeiten, löschen und mit Emojis reagieren.'],
+        ['Auch offline', 'Textnachrichten kommen an, sobald dein Freund wieder da ist.']]]
+    ]
   }
 ];
 
@@ -147,6 +170,24 @@ const DOWNLOADS = [
       'Lade die passende <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener">Fabric API</a> herunter.',
       'Leg beide JAR-Dateien in den Ordner <code>.minecraft/mods</code>.',
       'Starte Minecraft mit dem Fabric-Profil.']
+  },
+  {
+    /* Too big for the repository (GitHub allows 100 MB per file), so this one is attached to a release of it. */
+    cat: 'zuruf', name: 'Zuruf für Windows', button: 'Zuruf herunterladen', file: 'Zuruf-Setup.exe', version: 'Version 1.0.0', date: '27.12.2026',
+    link: 'https://github.com/FieteYTX/fieteytx.github.io/releases/download/zuruf-1.0.0/Zuruf-Setup.exe', size: 113775060, sha: '0ba3995ca221e9a96c4638f8eac44a03843abfbe6f2a2f10b21a94bc4626c683',
+    needs: [['System', 'Windows 10 oder 11, 64 Bit'], ['Zu zweit', 'Dein Freund braucht Zuruf auch'], ['Freier Platz', 'etwa 500 MB'], ['Zugangscode', 'nicht nötig']],
+    warn: ['Gut zu wissen', [
+      'Zuruf ist ein Hobbyprojekt und ganz neu. Es kann Fehler und Sicherheitslücken haben.',
+      'Gib deinen Code nur Leuten, die du kennst. Weil ihr direkt verbunden seid, kann dein Freund deine IP-Adresse sehen und du seine.',
+      'Dateien kommen nur an, wenn beide online sind. Öffne Programme nur, wenn du dem Absender vertraust.',
+      'Manche Router lassen keine direkte Verbindung zu. Dann sagt Zuruf dir das.',
+      'Zuruf aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier.']],
+    steps: [
+      'Vergleiche die Prüfsumme, wenn du die Datei nicht direkt von dieser Seite hast.',
+      'Starte Zuruf-Setup.exe. Windows warnt dabei, weil die Datei keine Signatur hat.',
+      'Wenn du mir vertraust: „Weitere Informationen“, dann „Trotzdem ausführen“. Sonst brich hier ab.',
+      'Gib deinen Namen ein und schick deinem Freund deinen Code.',
+      'Er gibt den Code bei sich ein, du nimmst die Anfrage an. Danach könnt ihr euch anrufen.']
   }
 ];
 
@@ -159,8 +200,8 @@ const NOTES = {
   lead: 'Was du über die Downloads und über deine Daten auf dieser Seite wissen solltest.',
   parts: [
     ['Downloads', [
-      'Jarvis und Turtle Tweaks sind kostenlose Hobbyprojekte einer Privatperson. Du bekommst sie so, wie sie sind, ohne Garantie und ohne Support.',
-      'Beide können Fehler und Sicherheitslücken enthalten. Du entscheidest selbst, ob du sie herunterlädst und startest, und tust das auf eigene Verantwortung.',
+      'Jarvis, Turtle Tweaks und Zuruf sind kostenlose Hobbyprojekte einer Privatperson. Du bekommst sie so, wie sie sind, ohne Garantie und ohne Support.',
+      'Alle können Fehler und Sicherheitslücken enthalten. Du entscheidest selbst, ob du sie herunterlädst und startest, und tust das auf eigene Verantwortung.',
       'Soweit das Gesetz es erlaubt, hafte ich nicht für Schäden, die durch die Dateien entstehen. Für Vorsatz und grobe Fahrlässigkeit gilt das nicht.',
       'Lade die Dateien nur von dieser Seite. Neben jedem Download steht eine Prüfsumme (SHA-256), mit der du erkennst, ob jemand die Datei verändert hat.']],
     ['Jarvis und deine Daten', [
@@ -171,6 +212,11 @@ const NOTES = {
       'Der Adblocker lädt seine Sperrlisten alle paar Tage von easylist.to. Street View kommt von Google: Öffnest du es, gehen der Ort und deine IP-Adresse an Google.',
       '„Clip das“ speichert die letzten 60 Sekunden von Bild und Ton. Nimm andere Menschen nur auf, wenn sie einverstanden sind.',
       'Gib Jarvis keine Passwörter und prüfe jede Rückfrage, bevor du zustimmst.']],
+    ['Zuruf und deine Daten', [
+      'Anrufe, Streams und Dateien gehen verschlüsselt und direkt von PC zu PC. Ich betreibe dafür keinen Server und bekomme nichts davon.',
+      'Damit sich zwei PCs finden, nutzt Zuruf acht öffentliche Nostr-Server, zum Beispiel nos.lol und relay.primal.net. Sie sehen deine IP-Adresse und verschlüsselte Nachrichten, aber nicht den Inhalt. Texte für Freunde, die offline sind, liegen dort verschlüsselt und sollen nach 30 Tagen gelöscht werden.',
+      'Für die direkte Verbindung fragt Zuruf bei Google und Cloudflare nach deiner öffentlichen Adresse. Auch sie sehen dabei deine IP-Adresse, genauso wie dein Freund.',
+      'Chatverlauf und Dateien liegen nur auf euren PCs. Beim Deinstallieren bleiben sie dort liegen.']],
     ['Diese Webseite und deine Daten', [
       'Die Seite setzt keine Cookies, zählt keine Besucher und speichert nichts auf deinem Gerät. Was du dem kleinen Jarvis hier schreibst, bleibt in deinem Browser.',
       'Sie liegt bei GitHub Pages. GitHub sieht beim Aufruf deine IP-Adresse und kann sie zur Sicherheit speichern.',
@@ -181,6 +227,7 @@ const NOTES = {
       'Turtle Tweaks ist kein offizielles Minecraft-Produkt und nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Die Mod steht unter der MIT-Lizenz.',
       'Jarvis hat nichts mit Marvel, Disney, Google oder Microsoft zu tun. Auch Roblox, TikTok, YouTube und Discord gehören ihren jeweiligen Inhabern.',
       'Im Jarvis-Installer stecken freie Bibliotheken, zum Beispiel <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitorLib</a> (Mozilla Public License 2.0). Alle Namen, Lizenzen und Quelltexte stehen nach dem Einrichten im Jarvis-Ordner in helper/NOTICE.txt.',
+      'Zuruf hat nichts mit Discord zu tun. Darin stecken Electron, Chromium und weitere freie Software. Die Lizenztexte liegen nach dem Installieren im Programmordner, zum Beispiel in THIRD-PARTY.txt.',
       'Beim Einrichten lädt Jarvis weitere freie Programme und Sprachmodelle direkt von ihren Anbietern. Für sie gelten deren eigene Lizenzen, manche erlauben nur private Nutzung.',
       ...(OWN_FILES ? ['Diese Webseite nutzt die Schriften Geist, Pixelify Sans und Unbounded (<a href="fonts/OFL.txt">SIL Open Font License</a>) und three.js (<a href="libs/LICENSE.txt">MIT-Lizenz</a>).'] : [])]]
   ]

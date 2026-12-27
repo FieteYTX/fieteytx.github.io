@@ -39,7 +39,7 @@ const icon = s => `<svg viewBox="0 0 24 24" width="26" height="26" fill="current
 $('foot-soc').innerHTML = SOCIALS.map(s => s.url ? `<a href="${s.url}" target="_blank" rel="noopener me" aria-label="${s.name}: ${s.user}">${icon(s)}</a>` : `<a href="#socials" aria-label="${s.name}: ${s.user}">${icon(s)}</a>`).join('');
 /* A link can carry data-pose: point at it and the cloud turns into that figure */
 const links = c => c.links.map(([label, url, pose]) => `<a class="btn" href="${url}"${url[0] === '#' ? '' : ' target="_blank" rel="noopener"'}${pose ? ` data-pose="${pose}"` : ''}>${label}</a>`).join('');
-$('dock').innerHTML = CATS.slice(0, 3).flatMap(c => c.links.map(([label, url, pose]) => `<a class="ghost" href="${url}"${url[0] === '#' ? '' : ' target="_blank" rel="noopener"'} data-pose="${pose || c.id}" style="--a:${c.a};--on:${c.on}">${label}</a>`)).join('');
+$('dock').innerHTML = CATS.filter(c => c.id !== 'videos').flatMap(c => c.links.map(([label, url, pose]) => `<a class="ghost" href="${url}"${url[0] === '#' ? '' : ' target="_blank" rel="noopener"'} data-pose="${pose || c.id}" style="--a:${c.a};--on:${c.on}">${label}</a>`)).join('');
 $('scenes').outerHTML = CATS.map((c, i) => `
   <section class="scene" style="--accent:${c.a};--onaccent:${c.on}"><div><div class="txt">
     <h2 class="big">${letters(c.name)}</h2><p>${c.short}</p><div class="row">${links(c)}<a class="ghost" href="#${c.id}" aria-label="Mehr über ${c.name}">Mehr dazu</a></div>
@@ -426,6 +426,47 @@ const DEMOS = {
       [0, 1, 2].forEach(i => { now[i] = REEL[i][0]; el.querySelector(`[data-r="${i}"]`).textContent = now[i]; });
       return () => timers.forEach(clearInterval);
     }
+  },
+
+  zuruf: {
+    title: 'Zupf an der Schnur', text: 'Zuruf sieht aus wie ein Dosentelefon. Im Anruf schwingt die Schnur mit euren Stimmen, hier, wenn du daran ziehst. Ist der Ton an, hörst du sie auch.',
+    html: `<div class="glass"><canvas id="string" tabindex="0" role="button" aria-label="An der Schnur zupfen" style="display:block;width:100%;height:280px;border-radius:28px;cursor:grab;touch-action:pan-y"></canvas></div>`,
+    run() {
+      const cv = $('string'), g = cv.getContext('2d'), n = 60, y = new Float32Array(n), v = new Float32Array(n);
+      let raf = 0, held = false, last = performance.now();
+      const pull = (i, h) => { v.fill(0); for (let k = 0; k < n; k++) y[k] = h * (k < i ? k / i : (n - 1 - k) / (n - 1 - i)); };
+      const at = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - 90) / (r.width - 180); pull(Math.max(3, Math.min(n - 4, Math.round(x * n))), Math.max(-110, Math.min(110, e.clientY - r.top - r.height / 2))); };
+      const free = () => { if (!held) return; held = false; blip(180 + Math.max(...y.map(Math.abs)) * 4, .5, .12); };
+      cv.addEventListener('pointerdown', e => { held = true; cv.setPointerCapture(e.pointerId); at(e); });
+      cv.addEventListener('pointermove', e => { if (held) at(e); });
+      cv.addEventListener('pointerup', free);
+      cv.addEventListener('pointercancel', free);
+      cv.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); held = true; pull(20, 80); free(); });
+      const can = (x, side) => {
+        g.fillStyle = '#1f5a67'; g.beginPath(); g.roundRect(x - 26, -38, 52, 76, 8); g.fill();
+        g.fillStyle = '#ffc145'; g.fillRect(x - 12, -38, 24, 76);
+        g.fillStyle = '#e8f1f2'; g.beginPath(); g.roundRect(x + side * 26 - 5, -44, 10, 88, 5); g.fill();
+      };
+      (function loop(now) {
+        raf = requestAnimationFrame(loop);
+        const px = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+        if (cv.width !== Math.round(W * px)) { cv.width = Math.round(W * px); cv.height = Math.round(H * px); }
+        for (let s = Math.min(24, Math.round((now - last) / 2)); s > 0 && !held; s--) {
+          for (let k = 1; k < n - 1; k++) v[k] = (v[k] + (y[k - 1] + y[k + 1] - 2 * y[k]) * .12) * .9985;
+          for (let k = 1; k < n - 1; k++) y[k] += v[k];
+        }
+        last = now;
+        g.setTransform(px, 0, 0, px, 0, H / 2 * px);
+        g.clearRect(0, -H / 2, W, H);
+        g.strokeStyle = '#ffc145'; g.lineWidth = 4; g.lineJoin = g.lineCap = 'round';
+        g.beginPath();
+        for (let k = 0; k < n; k++) g.lineTo(80 + k / (n - 1) * (W - 160), y[k]);
+        g.stroke();
+        can(54, -1); can(W - 54, 1);
+      })(last);
+      if (!calm) pull(20, 70);
+      return () => cancelAnimationFrame(raf);
+    }
   }
 };
 
@@ -714,10 +755,11 @@ const KNOW = [
     const a = +m[1].replace(',', '.'), b = +m[3].replace(',', '.'), o = m[2], r = /plus|\+/.test(o) ? a + b : /minus|-/.test(o) ? a - b : /mal|x|\*/.test(o) ? a * b : a / b;
     return {text: Number.isFinite(r) ? `Das ist ${number(r)}.` : 'Durch null teilen kann nicht mal ich.'}; }],
   [/(lad|download|installier|hol|gib).*(mod|minecraft|turtle)|(mod|minecraft|turtle).*(lad|download|installier)/, () => ({text: 'Hier geht es zum Download von Turtle Tweaks.', shape: 'minecraft-mod', link: open('Zum Download', '#minecraft-mod/download')})],
+  [/zuruf|anruf|telefon|stream/, () => ({text: 'Zuruf ist Fietes App zum Anrufen, Streamen und Schreiben, mit Dateien ohne Größenlimit. Dein Freund braucht sie auch.', shape: 'zuruf', link: open('Zum Download', '#zuruf/download')})],
   [/(start|öffn|geh|funktionier|lauf|läuf|install).*nicht/, () => ({text: 'Installier die neueste Version einfach über die alte. Jarvis braucht Edge, Chrome, Brave oder Vivaldi. Startet er trotzdem nicht, sagt er dir jetzt den Grund.', link: open('Zum Download', '#jarvis/download')})],
   [/code|zugang|freischalt/, () => ({text: 'Der große Jarvis läuft nur mit einem Zugangscode. Den gibt es nur direkt von Fiete.', link: open('Zum Download', '#jarvis/download')})],
   [/lad|download|installier/, () => ({text: 'Mich gibt es für Windows. Du brauchst einen Zugangscode von Fiete. Lies vor dem Start bitte die Hinweise.', link: open('Zum Download', '#jarvis/download')})],
-  [/sicher|virus|viren|gefähr|lücke|hack(?!er)|daten|cookie|datenschutz/, () => ({text: 'Fiete hat die Downloads auf Sicherheitslücken geprüft und die gefundenen geschlossen. Es können trotzdem noch welche drin sein.', link: open('Hinweise lesen', '#hinweise')})],
+  [/sicher|virus|viren|gefähr|lücke|hack(?!er)|daten|cookie|datenschutz/, () => ({text: 'Fiete hat Jarvis und die Mod auf Sicherheitslücken geprüft und die gefundenen geschlossen. Zuruf ist noch ganz neu. In allen können noch welche drin sein.', link: open('Hinweise lesen', '#hinweise')})],
   [/krawumm|böller|boeller|knall/, () => ({text: 'KRAWUMM! ist der Böller Simulator auf Roblox. Ich habe schon mal einen hingestellt.', shape: 'boeller', link: open(...KRAWUMM)})],
   [/frit|papa|pommes|garten/, () => ({text: 'In Papa Frita baust du Pommes an. Du startest mit 3 Dollar.', shape: 'fritten', link: open(...FRITA)})],
   [/feuerwerk|rakete|silvester/, () => { for (let i = 0; i < 7; i++) { const x = (Math.random() - .5) * 34, y = Math.random() * 12; FX?.rise(x, y, i * .22); FX?.burst(x, y, 340, 26, .75 + i * .22); boom(1, .75 + i * .22); } return {text: 'Achtung, es wird laut. Also nur, wenn der Ton an ist.', shape: ''}; }],

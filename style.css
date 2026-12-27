@@ -220,12 +220,12 @@ footer button{border:0;background:none;text-decoration:underline;cursor:pointer}
 footer a,footer button{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;text-underline-offset:5px}
 
 @media(max-width:760px){
-  nav{top:10px;left:calc(50% - 25px)}
+  nav{top:10px}
   nav{gap:0}
-  nav a,nav button{padding:0 8px;font-size:15px}
-  nav a:first-of-type{padding:0 8px;font-size:14px}
+  nav a,nav button{padding:0 7px;font-size:15px}
+  nav a:first-of-type{padding:0 7px;font-size:14px}
   nav a:last-of-type{min-width:34px}
-  #snd{left:auto;bottom:auto;right:max(6px,calc(50% - 178px));top:12px}
+  #snd{left:12px;bottom:12px}
   nav .long{display:none}nav .short{display:inline}
   .big{font-size:clamp(42px,14vw,100px)}
   .scene>div,.scene:nth-of-type(odd)>div{align-items:flex-start;justify-content:flex-end;padding-bottom:9svh}
