@@ -168,6 +168,7 @@ const NOTES = {
       'Seit Version 22 prüft Jarvis deinen Zugangscode etwa jede Minute im Internet. Dabei gehen der Code, eine unkenntliche Nummer deines PCs, die Version und die Zahl deiner Token an meinen Server. Ich sehe den Namen, den ich dem Code gegeben habe, wann du zuletzt online warst und wie viele Token du am Tag benutzt.',
       'Der Server läuft bei Cloudflare. Cloudflare sieht dabei deine IP-Adresse, ich speichere sie nicht. Lösche ich deinen Code, werden auch die Daten dazu gelöscht.',
       'Einige Funktionen brauchen fremde Dienste. Mit einem Google-Schlüssel verarbeitet Google Gemini deine Gespräche, die Stimme zum Vorlesen kann von Microsoft kommen, die Websuche läuft über Exa, Karten und Wetter kommen von OpenStreetMap und Open-Meteo.',
+      'Der Adblocker lädt seine Sperrlisten alle paar Tage von easylist.to. Street View kommt von Google: Öffnest du es, gehen der Ort und deine IP-Adresse an Google.',
       '„Clip das“ speichert die letzten 60 Sekunden von Bild und Ton. Nimm andere Menschen nur auf, wenn sie einverstanden sind.',
       'Gib Jarvis keine Passwörter und prüfe jede Rückfrage, bevor du zustimmst.']],
     ['Diese Webseite und deine Daten', [
