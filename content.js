@@ -118,8 +118,8 @@ const SOCIALS = [
 /* Downloads of the public website. The files lie in downloads/. After changing a file, update size and sha. */
 const DOWNLOADS = [
   {
-    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 24', date: '26.12.2026',
-    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3533312, sha: '0b5baab5c61d79bb6ccf9337ef9f85957db34afcd921563485d42ff809a8318d',
+    cat: 'jarvis', name: 'Jarvis für Windows', button: 'Jarvis herunterladen', file: 'Jarvis-Installer.exe', version: 'Version 25', date: '27.12.2026',
+    link: 'https://fieteytx.github.io/downloads/Jarvis-Installer.exe', size: 3583488, sha: '1a8bba3d8fe54744912aae74721b42978f09a723e1f97da2f0409e071ad3c34b',
     needs: [['Zugangscode', 'bekommst du nur von mir'], ['System', 'Windows 10 oder 11, 64 Bit'], ['Browser', 'Edge, Chrome, Brave oder Vivaldi'], ['Freier Platz', 'mindestens 2,5 GB'], ['Lädt beim Einrichten', 'etwa 800 MB']],
     warn: ['Jarvis kann Sicherheitslücken haben', [
       'Jarvis ist ein Hobbyprojekt. Ich habe ihn geprüft und gefundene Lücken geschlossen, trotzdem können noch welche drin sein.',
