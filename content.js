@@ -107,11 +107,12 @@ const CATS = [
     short: 'Meine App zum Anrufen, Streamen und Schreiben. Dateien dürfen so groß sein, wie ihr wollt.',
     lead: 'Meine Windows-App für zwei: anrufen, Spiele streamen, schreiben und Dateien ohne Größenlimit schicken. Alles geht direkt von PC zu PC.',
     links: [['Zuruf herunterladen', '#zuruf/download']],
-    facts: [['Version', '1.0.0'], ['System', 'Windows 10 oder 11'], ['Konto', 'nicht nötig'], ['Gebaut mit', 'Electron und WebRTC']],
+    facts: [['Version', '1.1.0'], ['System', 'Windows 10 oder 11'], ['Konto', 'nicht nötig'], ['Gebaut mit', 'Electron und WebRTC']],
     parts: [
       ['Anrufen', [
         ['Mit Code verbinden', 'Einmal den Code vom Freund eingeben, danach findet ihr euch von selbst.'],
-        ['Stimme und Kamera', 'Stummschalten, Lautstärke und Kamera direkt im Anruf.'],
+        ['Stimme und Kamera', 'Mikrofon oder alles stummschalten, Lautstärke und Kamera direkt im Anruf.'],
+        ['Soundboard', 'Acht Geräusche für den Anruf, von der Tröte bis zum Applaus. Ihr hört sie beide.'],
         ['Zu zweit', 'Mehrere Freunde gehen, ein Anruf ist aber immer zu zweit.']]],
       ['Streamen', [
         ['Spiel oder Bildschirm', 'Ein einzelnes Fenster oder alles, bis etwa 60 Bilder pro Sekunde.'],
@@ -121,6 +122,7 @@ const CATS = [
         ['Ohne Größenlimit', 'Fotos, Videos und Dateien, auch viele Gigabyte.'],
         ['Geht weiter', 'Bricht die Verbindung ab, lädt die Datei später an derselben Stelle weiter.'],
         ['Chat', 'Antworten, bearbeiten, löschen und mit Emojis reagieren.'],
+        ['GIFs und Sticker', 'Zwölf Sticker sind dabei, eigene Bilder und GIFs kommen dazu. Was dir gefällt, speicherst du als Favorit.'],
         ['Auch offline', 'Textnachrichten kommen an, sobald dein Freund wieder da ist.']]]
     ]
   }
@@ -173,8 +175,8 @@ const DOWNLOADS = [
   },
   {
     /* Too big for the repository (GitHub allows 100 MB per file), so this one is attached to a release of it. */
-    cat: 'zuruf', name: 'Zuruf für Windows', button: 'Zuruf herunterladen', file: 'Zuruf-Setup.exe', version: 'Version 1.0.0', date: '27.12.2026',
-    link: 'https://github.com/FieteYTX/fieteytx.github.io/releases/download/zuruf-1.0.0/Zuruf-Setup.exe', size: 113775060, sha: '0ba3995ca221e9a96c4638f8eac44a03843abfbe6f2a2f10b21a94bc4626c683',
+    cat: 'zuruf', name: 'Zuruf für Windows', button: 'Zuruf herunterladen', file: 'Zuruf-Setup.exe', version: 'Version 1.1.0', date: '27.12.2026',
+    link: 'https://github.com/FieteYTX/fieteytx.github.io/releases/download/zuruf-1.1.0/Zuruf-Setup.exe', size: 113793557, sha: 'b8a119f721c46dc9f0f3133295b364c561b5753da294df285fa78348d0db6416',
     needs: [['System', 'Windows 10 oder 11, 64 Bit'], ['Zu zweit', 'Dein Freund braucht Zuruf auch'], ['Freier Platz', 'etwa 500 MB'], ['Zugangscode', 'nicht nötig']],
     warn: ['Gut zu wissen', [
       'Zuruf ist ein Hobbyprojekt und ganz neu. Es kann Fehler und Sicherheitslücken haben.',
@@ -184,9 +186,10 @@ const DOWNLOADS = [
       'Zuruf aktualisiert sich nicht von selbst. Neue Versionen gibt es nur hier.']],
     steps: [
       'Vergleiche die Prüfsumme, wenn du die Datei nicht direkt von dieser Seite hast.',
+      'Du hast schon Zuruf? Beende es zuerst über das Symbol neben der Uhr. Deine Chats bleiben.',
       'Starte Zuruf-Setup.exe. Windows warnt dabei, weil die Datei keine Signatur hat.',
       'Wenn du mir vertraust: „Weitere Informationen“, dann „Trotzdem ausführen“. Sonst brich hier ab.',
-      'Gib deinen Namen ein und schick deinem Freund deinen Code.',
+      'Beim ersten Mal: Gib deinen Namen ein und schick deinem Freund deinen Code.',
       'Er gibt den Code bei sich ein, du nimmst die Anfrage an. Danach könnt ihr euch anrufen.']
   }
 ];
@@ -216,6 +219,7 @@ const NOTES = {
       'Anrufe, Streams und Dateien gehen verschlüsselt und direkt von PC zu PC. Ich betreibe dafür keinen Server und bekomme nichts davon.',
       'Damit sich zwei PCs finden, nutzt Zuruf acht öffentliche Nostr-Server, zum Beispiel nos.lol und relay.primal.net. Sie sehen deine IP-Adresse und verschlüsselte Nachrichten, aber nicht den Inhalt. Texte für Freunde, die offline sind, liegen dort verschlüsselt und sollen nach 30 Tagen gelöscht werden.',
       'Für die direkte Verbindung fragt Zuruf bei Google und Cloudflare nach deiner öffentlichen Adresse. Auch sie sehen dabei deine IP-Adresse, genauso wie dein Freund.',
+      'Die GIF-Suche ist aus, bis du einen eigenen Schlüssel von KLIPY einträgst. Danach gehen deine Suchwörter und deine IP-Adresse an KLIPY.',
       'Chatverlauf und Dateien liegen nur auf euren PCs. Beim Deinstallieren bleiben sie dort liegen.']],
     ['Diese Webseite und deine Daten', [
       'Die Seite setzt keine Cookies, zählt keine Besucher und speichert nichts auf deinem Gerät. Was du dem kleinen Jarvis hier schreibst, bleibt in deinem Browser.',
